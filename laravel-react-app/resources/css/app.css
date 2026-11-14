@@ -3,7 +3,94 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/*
+ * Color tokens. Every color has a light and a dark value and components only
+ * use the token names (bg-page, text-ink, ...), never raw hex values.
+ * Accent values come from APPLE_DESIGN.md: "fill" for backgrounds,
+ * "accent-ink" for accent-colored text on the page background.
+ */
+:root {
+    color-scheme: light dark;
+
+    --page: #ffffff;
+    --surface: #f5f5f5;
+    --ink: #171717;
+    --ink-muted: #525252;
+    --line: #e5e5e5;
+    --accent: #ff8d28;
+    --accent-ink: #c55300;
+    --on-accent: #171717;
+    --danger: #e9152d;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #0a0a0a;
+        --surface: #1c1c1c;
+        --ink: #fafafa;
+        --ink-muted: #a3a3a3;
+        --line: #2e2e2e;
+        --accent: #ff9230;
+        --accent-ink: #ffa056;
+        --on-accent: #171717;
+        --danger: #ff6165;
+    }
+}
+
+@theme inline {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-on-accent: var(--on-accent);
+    --color-danger: var(--danger);
+}
+
+@layer base {
+    body {
+        background-color: var(--page);
+        color: var(--ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 2px;
+    }
+}
+
+/*
+ * Product grid. Column widths are in rem, so when the visitor enlarges the
+ * browser's text size the grid drops columns instead of squeezing the cards.
+ */
+.product-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+}
+
+@media (width >= 48rem) {
+    .product-grid {
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    }
+}
+
+@media (width >= 64rem) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

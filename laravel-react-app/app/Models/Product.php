@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 
@@ -106,6 +107,26 @@ class Product extends Model
     public function isLowStock(): bool
     {
         return $this->available_quantity <= $this->reorder_level;
+    }
+
+    /**
+     * The fields the storefront pages show for a product. Load the category
+     * relation first to avoid one query per product.
+     *
+     * @return array{id: int, name: string, description: string|null, price: string, category: string|null, availableQuantity: int, reorderLevel: int, imageUrl: string|null}
+     */
+    public function toStorefrontArray(): array
+    {
+        return [
+            'id' => $this->product_id,
+            'name' => $this->product_name,
+            'description' => $this->description,
+            'price' => $this->price,
+            'category' => $this->category?->category_name,
+            'availableQuantity' => $this->available_quantity,
+            'reorderLevel' => $this->reorder_level,
+            'imageUrl' => $this->image ? Storage::disk('public')->url($this->image) : null,
+        ];
     }
 
     /**
