@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import ProductCard from '../../components/ProductCard';
+import StoreHero from '../../components/StoreHero';
 import StorefrontLayout from '../../layouts/StorefrontLayout';
 import { formatCount } from '../../lib/format';
 import { routes } from '../../lib/routes';
@@ -106,7 +107,19 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
         <StorefrontLayout band={searchField}>
             <Head title="Shop" />
 
-            <h1 className="text-2xl font-extrabold">Shop</h1>
+            {!hasFilters && page === 1 && (
+                <div className="mb-6">
+                    <StoreHero
+                        productCount={total}
+                        categories={categories}
+                        onPickCategory={(categoryId) => visit({ category: categoryId })}
+                    />
+                </div>
+            )}
+
+            <h1 id="products" className="scroll-mt-32 text-2xl font-extrabold">
+                Shop
+            </h1>
 
             {categories.length > 0 && (
                 <nav aria-label="Categories" className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none]">
