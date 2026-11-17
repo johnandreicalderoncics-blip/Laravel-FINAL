@@ -5,10 +5,10 @@ import Icon from './Icon';
  * placeholder of the same size, so the grid doesn't shift when photos arrive.
  * The image is decorative because the product name is always shown next to it.
  */
-export default function ProductImage({ product, isDimmed = false, className = '' }) {
+export default function ProductImage({ product, isDimmed = false, className = 'rounded-xl' }) {
     return (
         <div
-            className={`flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-surface text-ink-muted ${className}`}
+            className={`flex aspect-square items-center justify-center overflow-hidden bg-surface text-ink-muted ${className}`}
         >
             {product.imageUrl ? (
                 <img

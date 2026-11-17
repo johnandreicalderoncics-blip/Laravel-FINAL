@@ -28,24 +28,31 @@ export default function ProductShow({ product }) {
 
             <Link
                 href={routes.shop()}
-                className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-accent-ink hover:bg-surface"
+                className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-accent-ink hover:bg-card"
             >
                 <Icon name="chevron-left" />
                 Shop
             </Link>
 
-            <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-10">
-                <ProductImage product={product} isDimmed={isOutOfStock} className="w-full" />
+            <div className="mt-2 grid overflow-hidden rounded-xl bg-card md:grid-cols-2">
+                <ProductImage product={product} isDimmed={isOutOfStock} className="w-full rounded-none" />
 
-                <div className="pb-24 md:pb-0">
+                <div className="p-4 pb-28 md:p-8">
                     {product.category && <p className="text-ink-muted">{product.category}</p>}
-                    <h1 className="text-3xl font-bold">{product.name}</h1>
-                    <p className="mt-2 text-xl tabular-nums">{formatPrice(product.price)}</p>
-                    {note && <p className="mt-1 font-medium text-ink-muted">{note}</p>}
+                    <h1 className="text-2xl leading-tight font-extrabold md:text-3xl">{product.name}</h1>
+                    <p className="mt-3 text-3xl font-black text-accent-ink tabular-nums">{formatPrice(product.price)}</p>
+
+                    {isOutOfStock ? (
+                        <p className="mt-1 font-semibold text-ink-muted">Out of stock</p>
+                    ) : note ? (
+                        <p className="mt-1 font-semibold text-accent-ink">{note}</p>
+                    ) : (
+                        <p className="mt-1 font-semibold text-success">In stock</p>
+                    )}
 
                     {product.description && <p className="mt-4 whitespace-pre-line">{product.description}</p>}
 
-                    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-page/90 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:static md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:mt-8 md:border-0 md:p-0">
                         <div className="flex items-center gap-3">
                             {!isOutOfStock && (
                                 <QuantityStepper
@@ -59,7 +66,7 @@ export default function ProductShow({ product }) {
                             )}
                             <button
                                 type="button"
-                                className="min-h-11 flex-1 rounded-full bg-accent px-6 font-semibold text-on-accent hover:brightness-95 active:brightness-90 disabled:bg-surface disabled:text-ink-muted md:flex-none"
+                                className="min-h-12 flex-1 rounded-full bg-accent px-6 text-lg font-bold text-on-accent hover:brightness-95 active:brightness-90 disabled:bg-surface disabled:text-ink-muted"
                                 disabled={isOutOfStock || isBusy}
                                 onClick={saveToCart}
                             >
@@ -67,7 +74,7 @@ export default function ProductShow({ product }) {
                             </button>
                         </div>
 
-                        <p role="status" className="mt-2 min-h-6 text-ink-muted empty:hidden md:empty:block">
+                        <p role="status" className="mt-2 min-h-6 font-semibold text-success empty:hidden md:empty:block">
                             {confirmation}
                         </p>
                         {error && (

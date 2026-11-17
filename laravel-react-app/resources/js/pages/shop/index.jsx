@@ -71,38 +71,42 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
     }
 
     const chipClass = (isSelected) =>
-        `flex min-h-11 shrink-0 items-center rounded-full px-4 font-medium whitespace-nowrap ${
-            isSelected ? 'bg-ink text-page' : 'bg-surface text-ink hover:bg-line'
+        `flex min-h-11 shrink-0 items-center rounded-full border-2 px-4 whitespace-nowrap ${
+            isSelected
+                ? 'border-accent bg-accent-tint font-bold text-ink'
+                : 'border-transparent bg-card font-medium text-ink hover:border-line'
         }`;
 
+    const searchField = (
+        <div className="relative">
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted" />
+            <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search products"
+                aria-label="Search products"
+                maxLength={100}
+                className="min-h-11 w-full rounded-full bg-card pr-11 pl-11 text-ink placeholder:text-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {search !== '' && (
+                <button
+                    type="button"
+                    aria-label="Clear search"
+                    className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-full text-ink-muted hover:text-ink"
+                    onClick={() => setSearch('')}
+                >
+                    <Icon name="x" className="size-4" />
+                </button>
+            )}
+        </div>
+    );
+
     return (
-        <StorefrontLayout>
+        <StorefrontLayout band={searchField}>
             <Head title="Shop" />
 
-            <h1 className="text-3xl font-bold">Shop</h1>
-
-            <div className="relative mt-3">
-                <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted" />
-                <input
-                    type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search products"
-                    aria-label="Search products"
-                    maxLength={100}
-                    className="min-h-11 w-full rounded-full bg-surface pr-4 pl-11 placeholder:text-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
-                />
-                {search !== '' && (
-                    <button
-                        type="button"
-                        aria-label="Clear search"
-                        className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-full text-ink-muted hover:text-ink"
-                        onClick={() => setSearch('')}
-                    >
-                        <Icon name="x" className="size-4" />
-                    </button>
-                )}
-            </div>
+            <h1 className="text-2xl font-extrabold">Shop</h1>
 
             {categories.length > 0 && (
                 <nav aria-label="Categories" className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none]">
@@ -148,7 +152,7 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
                         In stock
                     </button>
 
-                    <label className="flex min-h-11 items-center gap-2 rounded-full bg-surface pl-4">
+                    <label className="flex min-h-11 items-center gap-2 rounded-full bg-card pl-4">
                         <span className="text-ink-muted">Sort</span>
                         <select
                             value={filters.sort}
@@ -166,14 +170,14 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
             </div>
 
             {hasFailed && (
-                <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface p-4">
+                <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4">
                     <div>
                         <p className="font-semibold">Couldn’t load products</p>
                         <p className="text-ink-muted">Check your connection and try again.</p>
                     </div>
                     <button
                         type="button"
-                        className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent"
+                        className="min-h-11 rounded-full bg-accent px-5 font-bold text-on-accent"
                         onClick={() => visit(lastVisit.current ?? {})}
                     >
                         Try Again
@@ -204,7 +208,7 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
                             </p>
                             <button
                                 type="button"
-                                className="mt-4 min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent"
+                                className="mt-4 min-h-11 rounded-full bg-accent px-5 font-bold text-on-accent"
                                 onClick={clearFilters}
                             >
                                 Clear Filters
@@ -223,7 +227,7 @@ export default function ShopIndex({ products, total, hasMore, page, filters, cat
                 <div className="mt-6 flex justify-center">
                     <button
                         type="button"
-                        className="min-h-11 rounded-full bg-surface px-6 font-semibold hover:bg-line disabled:opacity-60"
+                        className="min-h-11 rounded-full border-2 border-accent bg-card px-6 font-bold text-ink hover:bg-accent-tint disabled:opacity-60"
                         disabled={isLoading}
                         onClick={() => visit({ page: page + 1 })}
                     >

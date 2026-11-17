@@ -15,8 +15,8 @@ export default function Login() {
         <StorefrontLayout>
             <Head title="Log In" />
 
-            <form onSubmit={submit} className="mx-auto mt-8 flex max-w-sm flex-col gap-4" noValidate>
-                <h1 className="text-3xl font-bold">Log In</h1>
+            <form onSubmit={submit} className="mx-auto mt-6 flex max-w-sm flex-col gap-4 rounded-xl bg-card p-6" noValidate>
+                <h1 className="text-2xl font-extrabold">Log In</h1>
 
                 <label className="flex flex-col gap-1">
                     <span className="font-medium">Email</span>
@@ -66,7 +66,7 @@ export default function Login() {
 
                 <button
                     type="submit"
-                    className="min-h-11 rounded-full bg-accent px-6 font-semibold text-on-accent hover:brightness-95 disabled:opacity-60"
+                    className="min-h-12 rounded-full bg-accent px-6 text-lg font-bold text-on-accent hover:brightness-95 disabled:opacity-60"
                     disabled={form.processing}
                 >
                     Log In

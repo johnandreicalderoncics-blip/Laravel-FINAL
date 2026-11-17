@@ -26,15 +26,20 @@ Liquid Glass: not available (native only). Do not imitate it with heavy blur on 
 - Back office (later): sidebar plus content area.
 
 ## Brand within the system
-- Accent color: warm orange, taken from the HIG system color table (hig:color#Specifications).
+- Palette: Temu's colors (changed on 2026-11-18, replacing Apple system orange). Only the colors are borrowed; no Temu name, logo or artwork.
 
-  | Use | Light | Dark |
-  |---|---|---|
-  | Fills (primary button background, selected state, badges) | `#FF8D28` | `#FF9230` |
-  | Accent-colored text and links on the page background | `#C55300` | `#FFA056` |
+  | Token | Use | Light | Dark |
+  |---|---|---|---|
+  | `accent` | Header band, buttons, selected chip outline | `#FB7701` | `#FB7701` |
+  | `on-accent` | Text and icons on the orange | `#222222` | `#1A1A1A` |
+  | `accent-ink` | Prices, links, low-stock note | `#B94A00` | `#FF9A4D` |
+  | `accent-tint` | Selected chip background | `#FFF1E6` | `#3A2414` |
+  | `page` / `card` | Grey canvas / white cards | `#F5F5F5` / `#FFFFFF` | `#121212` / `#1C1C1C` |
+  | `success` | "In stock", "Added to cart" | `#0A8800` | `#5CCB68` |
+  | `danger` | Errors | `#D91C1C` | `#FF6B6B` |
 
-  The fill orange is too light for text on a white background, so text and links use the darker pair (Apple's increased-contrast variants). Text placed on an orange fill must be checked for contrast before it ships; use dark text if white fails.
-- Orange vs status colors: errors use red (`#FF383C` light / `#FF4245` dark) and always carry an icon or text, never color alone (hig:accessibility#Vision). Don't use orange for warnings in this app, since it already means "interactive".
+  Text on the orange is dark, not white: white on `#FB7701` measures 2.7:1 and fails the 4.5:1 minimum; `#222222` measures 5.9:1. Bright orange text on white also fails (2.7:1), so prices and links use `accent-ink`, which passes on white (5.2:1), grey (4.8:1) and the tint (4.7:1). Contrast for every pair is listed in `resources/css/app.css`.
+- Errors use `danger` and always carry text, never color alone (hig:accessibility#Vision). Don't use orange for warnings, since it already means "interactive".
 - One accent only. Don't tint several controls in the same view; the primary action gets the fill, the rest stay neutral.
 - Typography: system font stack (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`), which renders San Francisco on Apple devices. Replace the `Instrument Sans` entry in `resources/css/app.css`. SF fonts are not shipped as web fonts (Apple's license limits them to designing for Apple platforms).
 - Text sizing: sizes in `rem` so the browser's text-size setting scales the UI, the web counterpart of Dynamic Type (hig:typography). Body text is never below the browser default size.
@@ -78,6 +83,7 @@ The platform references (`reference/platforms/*.md`) are mostly native-specific.
 | 2026-11-14 | HIG used as guidance for a web UI; no native app planned | init interview |
 | 2026-11-14 | Storefront designed first, back office later | init interview |
 | 2026-11-14 | Accent = system orange; darker variant for text and links | init interview, hig:color#Specifications |
+| 2026-11-18 | Palette changed to Temu's colors; dark text on orange to keep 4.5:1 contrast | user request |
 | 2026-11-14 | System font stack instead of Instrument Sans or a web font | init interview |
 | 2026-11-14 | Light and dark appearance, following the device | init interview, hig:dark-mode |
 | 2026-11-14 | Accessibility goal: baseline | init interview |
