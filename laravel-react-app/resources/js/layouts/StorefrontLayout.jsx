@@ -28,7 +28,7 @@ export default function StorefrontLayout({ band = null, children }) {
             <header className="on-accent sticky top-0 z-10 bg-accent text-on-accent">
                 <div className="mx-auto max-w-6xl px-4 pt-[env(safe-area-inset-top)]">
                     <div className="flex items-center justify-between gap-2">
-                        <Link href={routes.shop()} className="flex min-h-12 items-center text-xl font-black tracking-tight">
+                        <Link href={routes.home()} className="flex min-h-12 items-center text-xl font-black tracking-tight">
                             Ordering System
                         </Link>
 

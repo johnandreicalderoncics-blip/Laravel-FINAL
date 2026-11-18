@@ -3,7 +3,8 @@
  * Keep the two files in step when a path changes.
  */
 export const routes = {
-    shop: () => '/',
+    home: () => '/',
+    shop: () => '/shop',
     product: (productId) => `/products/${productId}`,
     login: () => '/login',
     logout: () => '/logout',

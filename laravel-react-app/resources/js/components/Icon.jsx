@@ -38,6 +38,26 @@ const shapes = {
         </>
     ),
     'chevron-left': <path d="m15 18-6-6 6-6" />,
+    'arrow-right': (
+        <>
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+        </>
+    ),
+    sparkles: (
+        <>
+            <path d="M9.94 14.06 4 20M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+            <path d="M20 3v4M22 5h-4" />
+        </>
+    ),
+    package: (
+        <>
+            <path d="M16.5 9.4 7.55 4.24" />
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.29 7 12 12l8.71-5M12 22V12" />
+        </>
+    ),
+    check: <path d="M20 6 9 17l-5-5" />,
 };
 
 export default function Icon({ name, className = 'size-5' }) {
