@@ -38,7 +38,7 @@ function GlassNav() {
         <header className="fixed inset-x-0 top-0 z-20 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
             <nav
                 aria-label="Main"
-                className="glass mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-5"
+                className="glass-solid glass-nav mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-5"
             >
                 <Link href={routes.home()} className="text-lg font-black tracking-tight">
                     Ordering System
@@ -80,7 +80,7 @@ function FloatingCard({ product, className, delay }) {
     return (
         <Link
             href={routes.product(product.id)}
-            className={`float glass absolute block w-44 rounded-3xl p-2.5 sm:w-52 ${className}`}
+            className={`float glass-solid absolute block w-44 rounded-3xl p-2.5 sm:w-52 ${className}`}
             style={{ '--float-delay': `${delay}s` }}
         >
             <ProductImage product={product} className="rounded-2xl" />
@@ -162,7 +162,7 @@ function Hero({ featured, stats }) {
                     role="group"
                 >
                     <div className="tilt-card relative size-full">
-                        <div className="glass absolute inset-6 rounded-[2.5rem]" aria-hidden="true" />
+                        <div className="glass-solid absolute inset-6 rounded-[2.5rem]" aria-hidden="true" />
                         <FloatingCard product={first} delay={0} className="top-2 left-1/2 z-10 -translate-x-1/2" />
                         {second && <FloatingCard product={second} delay={1.5} className="bottom-0 left-0 -rotate-6" />}
                         {third && <FloatingCard product={third} delay={3} className="right-0 bottom-6 rotate-6 max-sm:hidden" />}
@@ -185,7 +185,7 @@ function CategoryMarquee({ categories }) {
         <div className="marquee overflow-hidden py-4" aria-hidden="true">
             <div className="marquee-track gap-3">
                 {loop.map((category, index) => (
-                    <span key={index} className="glass rounded-full px-5 py-2 font-semibold whitespace-nowrap">
+                    <span key={index} className="glass-solid rounded-full px-5 py-2 font-semibold whitespace-nowrap">
                         {category.name}
                     </span>
                 ))}
@@ -327,9 +327,9 @@ function HowItWorks() {
 function FinalCall() {
     return (
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-24">
-            <Reveal className="glass glass-strong relative overflow-hidden rounded-[2.5rem] px-6 py-16 text-center sm:px-16">
-                <div aria-hidden="true" className="aurora -top-24 -left-10 size-72 bg-[var(--aurora-1)]" />
-                <div aria-hidden="true" className="aurora -right-10 -bottom-24 size-72 bg-[var(--aurora-2)]" />
+            <Reveal className="glass-solid relative overflow-hidden rounded-[2.5rem] px-6 py-16 text-center sm:px-16">
+                <div aria-hidden="true" className="aurora aurora-drift -top-24 -left-10 size-72 [--aurora-color:var(--aurora-1)]" />
+                <div aria-hidden="true" className="aurora aurora-drift -right-10 -bottom-24 size-72 [--aurora-color:var(--aurora-2)]" />
                 <div className="relative">
                     <h2 className="text-4xl font-black tracking-tight sm:text-6xl">Ready when you are.</h2>
                     <p className="mx-auto mt-4 max-w-md text-lg text-ink-muted">
@@ -363,9 +363,9 @@ export default function Landing({ featured, categories, stats }) {
 
             {/* Fixed aurora light behind every glass panel. */}
             <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-                <div className="aurora top-[-10%] left-[-10%] size-[38rem] bg-[var(--aurora-1)]" />
-                <div className="aurora top-[20%] right-[-15%] size-[34rem] bg-[var(--aurora-2)] [animation-delay:-6s]" />
-                <div className="aurora bottom-[-15%] left-[25%] size-[30rem] bg-[var(--aurora-3)] [animation-delay:-12s]" />
+                <div className="aurora top-[-10%] left-[-10%] size-[38rem] [--aurora-color:var(--aurora-1)]" />
+                <div className="aurora top-[20%] right-[-15%] size-[34rem] [--aurora-color:var(--aurora-2)]" />
+                <div className="aurora bottom-[-15%] left-[25%] size-[30rem] [--aurora-color:var(--aurora-3)]" />
             </div>
 
             <a

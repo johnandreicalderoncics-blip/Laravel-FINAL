@@ -155,14 +155,38 @@
     background: var(--glass-strong);
 }
 
-/* Soft light shapes behind the glass. */
+/*
+ * Same panel look without the live blur, for things that move. A moving
+ * element with backdrop-filter has to re-blur what is behind it every frame.
+ */
+.glass-solid {
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+}
+
+/* The fixed nav sits over scrolling text, so it is solid. */
+.glass-nav {
+    background: var(--card);
+}
+
+/*
+ * Soft light shapes behind the glass. They are drawn as radial gradients,
+ * not blurred with filter, so they cost nothing to paint. The page-wide ones
+ * stay still (glass above a moving background is re-blurred every frame);
+ * only `.aurora-drift` ones, with no glass on top, move.
+ */
 .aurora {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(70px);
-    opacity: 0.7;
-    animation: aurora-drift 18s ease-in-out infinite alternate;
+    background: radial-gradient(closest-side, var(--aurora-color), transparent);
+    opacity: 0.75;
     pointer-events: none;
+}
+
+.aurora-drift {
+    will-change: transform;
+    animation: aurora-drift 18s ease-in-out infinite alternate;
 }
 
 @keyframes aurora-drift {
@@ -219,10 +243,11 @@
 .tilt-card {
     transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 600ms var(--ease-apple);
-    transform-style: preserve-3d;
+    will-change: transform;
 }
 
 .float {
+    will-change: translate;
     animation: float 7s ease-in-out infinite;
     animation-delay: var(--float-delay, 0s);
 }
@@ -239,6 +264,7 @@
 
 .marquee-track {
     display: flex;
+    will-change: transform;
     width: max-content;
     animation: marquee 30s linear infinite;
 }
