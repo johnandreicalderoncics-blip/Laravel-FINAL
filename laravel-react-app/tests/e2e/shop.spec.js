@@ -86,3 +86,19 @@ test('the product page adds the chosen quantity', async ({ page }) => {
     await page.getByRole('button', { name: 'Remove Desk Organizer from cart' }).click();
     await expect(page.getByRole('button', { name: 'Add Desk Organizer to cart' })).toBeVisible();
 });
+
+test('a price filter narrows the list and can be removed', async ({ page }) => {
+    await page.goto('/shop');
+
+    const filters = page.getByRole('group', { name: 'Price' }).filter({ visible: true });
+    if ((await filters.count()) === 0) {
+        await page.getByText('Filters', { exact: true }).filter({ visible: true }).click();
+    }
+    await page.getByRole('button', { name: 'Under ₱500' }).filter({ visible: true }).click();
+
+    await expect(page).toHaveURL(/max_price=500/);
+    await expect(page.getByText('12 products')).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Remove filter: Up to/ }).click();
+    await expect(page.getByText('12 products')).toBeVisible();
+});

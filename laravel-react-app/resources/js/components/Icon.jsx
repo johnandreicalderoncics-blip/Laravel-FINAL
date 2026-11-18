@@ -58,6 +58,7 @@ const shapes = {
         </>
     ),
     check: <path d="M20 6 9 17l-5-5" />,
+    filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54z" />,
 };
 
 export default function Icon({ name, className = 'size-5' }) {

@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
     const note = stockNote(product);
 
     return (
-        <li className="group/card flex flex-col overflow-hidden rounded-xl border border-line bg-card transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg hover:shadow-black/10">
+        <li className="glass-solid group/card flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10">
             <Link href={routes.product(product.id)} className="group flex flex-col">
                 <div className="relative overflow-hidden">
                     <ProductImage

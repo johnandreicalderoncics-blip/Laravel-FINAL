@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useRef } from 'react';
 import Icon from '../components/Icon';
+import Logo from '../components/Logo';
 import ProductImage from '../components/ProductImage';
 import { formatCount, formatPrice } from '../lib/format';
 import { routes } from '../lib/routes';
@@ -40,8 +41,8 @@ function GlassNav() {
                 aria-label="Main"
                 className="glass-solid glass-nav mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-5"
             >
-                <Link href={routes.home()} className="text-lg font-black tracking-tight">
-                    Ordering System
+                <Link href={routes.home()} aria-label="Kristal home">
+                    <Logo />
                 </Link>
                 <div className="flex items-center gap-1">
                     <Link href={routes.shop()} className={`${linkClass} max-sm:hidden`}>
@@ -385,7 +386,7 @@ export default function Landing({ featured, categories, stats }) {
             </main>
 
             <footer className="pb-[calc(2rem+env(safe-area-inset-bottom))] text-center text-sm text-ink-muted">
-                © {new Date().getFullYear()} Ordering System
+                © {new Date().getFullYear()} Kristal
             </footer>
         </div>
     );

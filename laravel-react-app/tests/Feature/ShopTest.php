@@ -120,6 +120,45 @@ class ShopTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('products.0.name', 'Dear'));
     }
 
+    public function test_products_can_be_filtered_by_price_range(): void
+    {
+        Product::factory()->create(['product_name' => 'Cheap', 'price' => 50]);
+        Product::factory()->create(['product_name' => 'Mid', 'price' => 200]);
+        Product::factory()->create(['product_name' => 'Dear', 'price' => 900]);
+
+        $this->get(route('shop.index', ['min_price' => 100, 'max_price' => 500]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('products', 1)
+                ->where('products.0.name', 'Mid')
+                ->where('filters.minPrice', 100)
+                ->where('filters.maxPrice', 500)
+                ->where('priceRange.min', 50)
+                ->where('priceRange.max', 900)
+            );
+
+        $this->get(route('shop.index', ['min_price' => 100]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('total', 2));
+    }
+
+    public function test_a_reversed_or_negative_price_range_is_corrected(): void
+    {
+        Product::factory()->create(['price' => 50]);
+        Product::factory()->create(['price' => 200]);
+
+        $this->get(route('shop.index', ['min_price' => 500, 'max_price' => 100]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('filters.minPrice', 100)
+                ->where('filters.maxPrice', 500)
+                ->where('total', 1)
+            );
+
+        $this->get(route('shop.index', ['min_price' => -5]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('filters.minPrice', null)
+                ->where('total', 2)
+            );
+    }
+
     public function test_an_unknown_sort_falls_back_to_the_default(): void
     {
         Product::factory()->create();

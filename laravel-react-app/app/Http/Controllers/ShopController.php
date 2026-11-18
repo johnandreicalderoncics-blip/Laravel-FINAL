@@ -33,7 +33,9 @@ class ShopController extends Controller
             ->with('category')
             ->when($filters['category'], fn (Builder $query, int $categoryId) => $query->where('category_id', $categoryId))
             ->when($filters['q'] !== '', fn (Builder $query) => $query->whereLike('product_name', '%'.addcslashes($filters['q'], '%_\\').'%'))
-            ->when($filters['inStock'], fn (Builder $query) => $query->where('available_quantity', '>', 0));
+            ->when($filters['inStock'], fn (Builder $query) => $query->where('available_quantity', '>', 0))
+            ->when($filters['minPrice'] !== null, fn (Builder $query) => $query->where('price', '>=', $filters['minPrice']))
+            ->when($filters['maxPrice'] !== null, fn (Builder $query) => $query->where('price', '<=', $filters['maxPrice']));
 
         $total = $query->count();
         $visible = self::PER_PAGE * $page;
@@ -49,6 +51,7 @@ class ShopController extends Controller
             'hasMore' => $total > $visible,
             'page' => $page,
             'filters' => $filters,
+            'priceRange' => $this->priceRange(),
             'categories' => Category::query()
                 ->whereHas('products', fn (Builder $query) => $query->active())
                 ->orderBy('category_name')
@@ -63,17 +66,54 @@ class ShopController extends Controller
     /**
      * Read the filters from the query string, replacing anything unknown with its default.
      *
-     * @return array{q: string, category: int|null, sort: string, inStock: bool}
+     * @return array{q: string, category: int|null, sort: string, inStock: bool, minPrice: int|null, maxPrice: int|null}
      */
     private function filters(Request $request): array
     {
         $sort = $request->string('sort')->toString();
+        $minPrice = $this->price($request, 'min_price');
+        $maxPrice = $this->price($request, 'max_price');
+
+        if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice) {
+            [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+        }
 
         return [
             'q' => $request->string('q')->trim()->limit(100, '')->toString(),
             'category' => $request->integer('category') ?: null,
             'sort' => in_array($sort, self::SORTS, true) ? $sort : self::SORT_FEATURED,
             'inStock' => $request->boolean('in_stock'),
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+        ];
+    }
+
+    /**
+     * A whole-peso price bound from the query string, or null when it is missing or negative.
+     */
+    private function price(Request $request, string $key): ?int
+    {
+        if (! $request->filled($key) || ! is_numeric($request->input($key))) {
+            return null;
+        }
+
+        $price = (int) floor((float) $request->input($key));
+
+        return $price >= 0 ? $price : null;
+    }
+
+    /**
+     * The cheapest and dearest active product, in whole pesos, to label the price filter.
+     *
+     * @return array{min: int, max: int}
+     */
+    private function priceRange(): array
+    {
+        $prices = Product::query()->active()->selectRaw('min(price) as min_price, max(price) as max_price')->first();
+
+        return [
+            'min' => (int) floor((float) $prices?->min_price),
+            'max' => (int) ceil((float) $prices?->max_price),
         ];
     }
 
