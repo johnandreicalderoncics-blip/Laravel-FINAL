@@ -124,6 +124,7 @@
     --glass: rgb(255 255 255 / 0.55);
     --glass-strong: rgb(255 255 255 / 0.72);
     --glass-edge: rgb(255 255 255 / 0.7);
+    --glass-sheen: rgb(255 255 255 / 0.35);
     --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 20px 50px -20px rgb(60 30 0 / 0.25);
     --aurora-1: #ff8a1f;
     --aurora-2: #ff4d8d;
@@ -136,6 +137,7 @@
         --glass: rgb(40 40 40 / 0.5);
         --glass-strong: rgb(36 36 36 / 0.72);
         --glass-edge: rgb(255 255 255 / 0.12);
+        --glass-sheen: rgb(255 255 255 / 0.07);
         --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 20px 50px -20px rgb(0 0 0 / 0.6);
         --aurora-1: #c25200;
         --aurora-2: #a3164f;
@@ -143,24 +145,17 @@
     }
 }
 
-.glass {
-    background: var(--glass);
-    border: 1px solid var(--glass-edge);
-    box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-}
-
-.glass-strong {
-    background: var(--glass-strong);
-}
-
 /*
- * Same panel look without the live blur, for things that move. A moving
- * element with backdrop-filter has to re-blur what is behind it every frame.
+ * Frosted panels. There is deliberately no backdrop-filter: a live blur
+ * re-renders whatever is behind it on every scroll frame, which made the
+ * page stutter in VS Code's browser and on slower machines. A translucent
+ * fill, a light top edge and a diagonal sheen give the glass look instead.
  */
+.glass,
 .glass-solid {
-    background: var(--glass-strong);
+    background:
+        linear-gradient(135deg, var(--glass-sheen), transparent 45%),
+        var(--glass-strong);
     border: 1px solid var(--glass-edge);
     box-shadow: var(--glass-shadow);
 }
@@ -170,29 +165,13 @@
     background: var(--card);
 }
 
-/*
- * Soft light shapes behind the glass. They are drawn as radial gradients,
- * not blurred with filter, so they cost nothing to paint. The page-wide ones
- * stay still (glass above a moving background is re-blurred every frame);
- * only `.aurora-drift` ones, with no glass on top, move.
- */
+/* Soft light shapes, drawn as gradients (no filter) and never animated. */
 .aurora {
     position: absolute;
     border-radius: 9999px;
     background: radial-gradient(closest-side, var(--aurora-color), transparent);
     opacity: 0.75;
     pointer-events: none;
-}
-
-.aurora-drift {
-    will-change: transform;
-    animation: aurora-drift 18s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-drift {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(6%, -8%, 0) scale(1.12); }
-    100% { transform: translate3d(-6%, 6%, 0) scale(0.95); }
 }
 
 /* Orange-to-pink headline text. */
@@ -208,34 +187,30 @@
     display: inline-block;
     opacity: 0;
     transform: translateY(0.6em);
-    filter: blur(10px);
     animation: word-rise 1s var(--ease-apple) forwards;
     animation-delay: calc(var(--i, 0) * 90ms);
 }
 
 @keyframes word-rise {
-    to { opacity: 1; transform: none; filter: blur(0); }
+    to { opacity: 1; transform: none; }
 }
 
 /* Sections fade up and sharpen when they scroll into view. */
 .reveal {
     opacity: 0;
     transform: translateY(40px) scale(0.98);
-    filter: blur(8px);
     transition:
         opacity 1s var(--ease-apple),
-        transform 1s var(--ease-apple),
-        filter 1s var(--ease-apple);
+        transform 1s var(--ease-apple);
     transition-delay: var(--delay, 0ms);
 }
 
 .reveal[data-visible='true'] {
     opacity: 1;
     transform: none;
-    filter: none;
 }
 
-/* Hero product cards float gently and lean toward the pointer. */
+/* Hero product cards lean toward the pointer. */
 .tilt-stage {
     perspective: 1200px;
 }
@@ -246,43 +221,11 @@
     will-change: transform;
 }
 
-.float {
-    will-change: translate;
-    animation: float 7s ease-in-out infinite;
-    animation-delay: var(--float-delay, 0s);
-}
-
-@keyframes float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -14px; }
-}
-
-/* Endless strip of category names. */
-.marquee {
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-}
-
-.marquee-track {
-    display: flex;
-    will-change: transform;
-    width: max-content;
-    animation: marquee 30s linear infinite;
-}
-
-.marquee:hover .marquee-track {
-    animation-play-state: paused;
-}
-
-@keyframes marquee {
-    to { transform: translateX(-50%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .word-rise,
     .reveal {
         opacity: 1;
         transform: none;
-        filter: none;
     }
 
     .tilt-card {

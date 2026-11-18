@@ -75,13 +75,12 @@ function GlassNav() {
     );
 }
 
-/** A product as a floating glass card in the hero. */
-function FloatingCard({ product, className, delay }) {
+/** A product as a glass card in the hero stack. */
+function FloatingCard({ product, className }) {
     return (
         <Link
             href={routes.product(product.id)}
-            className={`float glass-solid absolute block w-44 rounded-3xl p-2.5 sm:w-52 ${className}`}
-            style={{ '--float-delay': `${delay}s` }}
+            className={`glass-solid absolute block w-44 rounded-3xl p-2.5 sm:w-52 ${className}`}
         >
             <ProductImage product={product} className="rounded-2xl" />
             <p className="mt-2 truncate px-1 text-sm font-semibold">{product.name}</p>
@@ -163,9 +162,9 @@ function Hero({ featured, stats }) {
                 >
                     <div className="tilt-card relative size-full">
                         <div className="glass-solid absolute inset-6 rounded-[2.5rem]" aria-hidden="true" />
-                        <FloatingCard product={first} delay={0} className="top-2 left-1/2 z-10 -translate-x-1/2" />
-                        {second && <FloatingCard product={second} delay={1.5} className="bottom-0 left-0 -rotate-6" />}
-                        {third && <FloatingCard product={third} delay={3} className="right-0 bottom-6 rotate-6 max-sm:hidden" />}
+                        <FloatingCard product={first} className="top-2 left-1/2 z-10 -translate-x-1/2" />
+                        {second && <FloatingCard product={second} className="bottom-0 left-0 -rotate-6" />}
+                        {third && <FloatingCard product={third} className="right-0 bottom-6 rotate-6 max-sm:hidden" />}
                     </div>
                 </div>
             )}
@@ -173,24 +172,23 @@ function Hero({ featured, stats }) {
     );
 }
 
-function CategoryMarquee({ categories }) {
+function CategoryStrip({ categories }) {
     if (categories.length === 0) {
         return null;
     }
 
-    // The list is drawn twice so the strip loops without a gap.
-    const loop = [...categories, ...categories, ...categories, ...categories];
-
     return (
-        <div className="marquee overflow-hidden py-4" aria-hidden="true">
-            <div className="marquee-track gap-3">
-                {loop.map((category, index) => (
-                    <span key={index} className="glass-solid rounded-full px-5 py-2 font-semibold whitespace-nowrap">
-                        {category.name}
-                    </span>
-                ))}
-            </div>
-        </div>
+        <nav aria-label="Categories" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4">
+            {categories.map((category) => (
+                <Link
+                    key={category.id}
+                    href={shopUrl(category.id)}
+                    className="glass-solid rounded-full px-5 py-2 font-semibold whitespace-nowrap transition hover:-translate-y-0.5"
+                >
+                    {category.name}
+                </Link>
+            ))}
+        </nav>
     );
 }
 
@@ -328,8 +326,8 @@ function FinalCall() {
     return (
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-24">
             <Reveal className="glass-solid relative overflow-hidden rounded-[2.5rem] px-6 py-16 text-center sm:px-16">
-                <div aria-hidden="true" className="aurora aurora-drift -top-24 -left-10 size-72 [--aurora-color:var(--aurora-1)]" />
-                <div aria-hidden="true" className="aurora aurora-drift -right-10 -bottom-24 size-72 [--aurora-color:var(--aurora-2)]" />
+                <div aria-hidden="true" className="aurora -top-24 -left-10 size-72 [--aurora-color:var(--aurora-1)]" />
+                <div aria-hidden="true" className="aurora -right-10 -bottom-24 size-72 [--aurora-color:var(--aurora-2)]" />
                 <div className="relative">
                     <h2 className="text-4xl font-black tracking-tight sm:text-6xl">Ready when you are.</h2>
                     <p className="mx-auto mt-4 max-w-md text-lg text-ink-muted">
@@ -361,8 +359,8 @@ export default function Landing({ featured, categories, stats }) {
         <div className="relative min-h-dvh overflow-x-clip">
             <Head title="Welcome" />
 
-            {/* Fixed aurora light behind every glass panel. */}
-            <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+            {/* Aurora light behind the top of the page; it scrolls with the page. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[140vh] overflow-hidden">
                 <div className="aurora top-[-10%] left-[-10%] size-[38rem] [--aurora-color:var(--aurora-1)]" />
                 <div className="aurora top-[20%] right-[-15%] size-[34rem] [--aurora-color:var(--aurora-2)]" />
                 <div className="aurora bottom-[-15%] left-[25%] size-[30rem] [--aurora-color:var(--aurora-3)]" />
@@ -379,7 +377,7 @@ export default function Landing({ featured, categories, stats }) {
 
             <main id="main">
                 <Hero featured={featured} stats={stats} />
-                <CategoryMarquee categories={categories} />
+                <CategoryStrip categories={categories} />
                 <Bento categories={categories} stats={stats} />
                 <Showcase featured={featured} />
                 <HowItWorks />
