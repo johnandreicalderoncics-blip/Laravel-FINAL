@@ -1,55 +1,56 @@
-import { Head, Link, router, usePage } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
-import GlassIcon from "../components/GlassIcon";
-import Icon from "../components/Icon";
-import Logo from "../components/Logo";
-import ProductCard from "../components/ProductCard";
-import ProductImage from "../components/ProductImage";
-import { formatCount, formatPrice } from "../lib/format";
-import { routes } from "../lib/routes";
-import { useReveal } from "../lib/useReveal";
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import GlassIcon from '../components/GlassIcon';
+import Icon from '../components/Icon';
+import Carousel from '../components/Carousel';
+import Logo from '../components/Logo';
+import ProductCard from '../components/ProductCard';
+import ProductImage from '../components/ProductImage';
+import { formatCount, formatPrice } from '../lib/format';
+import { routes } from '../lib/routes';
+import { useReveal } from '../lib/useReveal';
 
 /** Market colors, cycled across the category icons. */
 const TONES = [
-    "var(--mk-green)",
-    "var(--mk-orange)",
-    "var(--mk-sky)",
-    "var(--mk-grape)",
-    "var(--mk-berry)",
-    "var(--mk-honey)",
+    'var(--mk-green)',
+    'var(--mk-orange)',
+    'var(--mk-sky)',
+    'var(--mk-grape)',
+    'var(--mk-berry)',
+    'var(--mk-honey)',
 ];
 
 /** Icon for a category, picked from words in its name. */
 const CATEGORY_ICONS = [
-    [/electron|gadget|tech|computer/i, "cpu"],
-    [/home|kitchen|house|living/i, "home"],
-    [/school|office|book|station/i, "pencil"],
-    [/apparel|cloth|fashion|wear/i, "shirt"],
+    [/electron|gadget|tech|computer/i, 'cpu'],
+    [/home|kitchen|house|living/i, 'home'],
+    [/school|office|book|station/i, 'pencil'],
+    [/apparel|cloth|fashion|wear/i, 'shirt'],
 ];
 
 const PERKS = [
     {
-        icon: "zap",
-        tone: "var(--mk-honey)",
-        title: "Live stock",
-        text: "Every item shows exactly what is left.",
+        icon: 'zap',
+        tone: 'var(--mk-honey)',
+        title: 'Live stock',
+        text: 'Every item shows exactly what is left.',
     },
     {
-        icon: "shopping-cart",
-        tone: "var(--mk-sky)",
-        title: "Easy cart",
-        text: "Change quantities whenever you like.",
+        icon: 'shopping-cart',
+        tone: 'var(--mk-sky)',
+        title: 'Easy cart',
+        text: 'Change quantities whenever you like.',
     },
     {
-        icon: "shield-check",
-        tone: "var(--mk-green)",
-        title: "Secure checkout",
-        text: "Log in and order in minutes.",
+        icon: 'shield-check',
+        tone: 'var(--mk-green)',
+        title: 'Secure checkout',
+        text: 'Log in and order in minutes.',
     },
 ];
 
 /** A block that fades up into place the first time it scrolls into view. */
-function Reveal({ as: Tag = "div", className = "", children, ...props }) {
+function Reveal({ as: Tag = 'div', className = '', children, ...props }) {
     const ref = useReveal();
 
     return (
@@ -60,13 +61,11 @@ function Reveal({ as: Tag = "div", className = "", children, ...props }) {
 }
 
 function categoryIcon(name) {
-    return CATEGORY_ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? "tag";
+    return CATEGORY_ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? 'tag';
 }
 
 function shopUrl(categoryId = null) {
-    return categoryId
-        ? `${routes.shop()}?category=${categoryId}`
-        : routes.shop();
+    return categoryId ? `${routes.shop()}?category=${categoryId}` : routes.shop();
 }
 
 /** Time left until midnight, as [hh, mm, ss], ticking every second. */
@@ -83,17 +82,15 @@ function useMidnightCountdown() {
     midnight.setHours(24, 0, 0, 0);
     const seconds = Math.max(0, Math.floor((midnight - now) / 1000));
 
-    return [
-        Math.floor(seconds / 3600),
-        Math.floor((seconds % 3600) / 60),
-        seconds % 60,
-    ].map((part) => String(part).padStart(2, "0"));
+    return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((part) =>
+        String(part).padStart(2, '0'),
+    );
 }
 
 /** Floating glass header with the logo, a wide search bar, cart and account. */
 function MarketHeader() {
     const { auth, cart } = usePage().props;
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState('');
 
     function search(event) {
         event.preventDefault();
@@ -103,19 +100,11 @@ function MarketHeader() {
     return (
         <header className="sticky top-0 z-20 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
             <div className="glass-solid glass-nav mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] p-2 pl-4 sm:flex-nowrap sm:rounded-full">
-                <Link
-                    href={routes.home()}
-                    aria-label="Kristal home"
-                    className="flex min-h-11 items-center"
-                >
+                <Link href={routes.home()} aria-label="Kristal home" className="flex min-h-11 items-center">
                     <Logo />
                 </Link>
 
-                <form
-                    role="search"
-                    onSubmit={search}
-                    className="relative order-last w-full sm:order-none sm:flex-1"
-                >
+                <form role="search" onSubmit={search} className="relative order-last w-full sm:order-none sm:flex-1">
                     <Icon
                         name="search"
                         className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
@@ -136,14 +125,11 @@ function MarketHeader() {
                     </button>
                 </form>
 
-                <nav
-                    aria-label="Account"
-                    className="ml-auto flex items-center gap-1 sm:ml-0"
-                >
+                <nav aria-label="Account" className="ml-auto flex items-center gap-1 sm:ml-0">
                     <Link
                         href={routes.shop()}
                         className="relative flex size-11 items-center justify-center rounded-full hover:bg-surface"
-                        aria-label={`${formatCount(cart.count, "item")} in cart`}
+                        aria-label={`${formatCount(cart.count, 'item')} in cart`}
                     >
                         <Icon name="shopping-cart" />
                         {cart.count > 0 && (
@@ -185,31 +171,22 @@ function Banners({ featured, stats }) {
 
     // Lean the card stack toward the pointer (mouse only; touch stays still).
     function tilt(event) {
-        if (event.pointerType !== "mouse" || !stageRef.current) {
+        if (event.pointerType !== 'mouse' || !stageRef.current) {
             return;
         }
 
         const box = stageRef.current.getBoundingClientRect();
-        stageRef.current.style.setProperty(
-            "--ry",
-            `${((event.clientX - box.left) / box.width - 0.5) * 16}deg`,
-        );
-        stageRef.current.style.setProperty(
-            "--rx",
-            `${((event.clientY - box.top) / box.height - 0.5) * -16}deg`,
-        );
+        stageRef.current.style.setProperty('--ry', `${((event.clientX - box.left) / box.width - 0.5) * 16}deg`);
+        stageRef.current.style.setProperty('--rx', `${((event.clientY - box.top) / box.height - 0.5) * -16}deg`);
     }
 
     function resetTilt() {
-        stageRef.current?.style.setProperty("--ry", "0deg");
-        stageRef.current?.style.setProperty("--rx", "0deg");
+        stageRef.current?.style.setProperty('--ry', '0deg');
+        stageRef.current?.style.setProperty('--rx', '0deg');
     }
 
     return (
-        <section
-            aria-label="Promotions"
-            className="grid gap-4 lg:grid-cols-[2fr_1fr]"
-        >
+        <section aria-label="Promotions" className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <div className="slide-in relative overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#2f4cf0,#6d3df2_60%,#9b4dff)] p-7 text-white shadow-xl shadow-indigo-500/20 sm:p-10">
                 <div
                     aria-hidden="true"
@@ -227,28 +204,18 @@ function Banners({ featured, stats }) {
                             {stats.inStock} items in stock today
                         </p>
                         <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
-                            {["Your", "everyday", "market,", "online."].map(
-                                (word, index) => (
-                                    <span
-                                        key={word}
-                                        className="word-rise mr-[0.25em]"
-                                        style={{ "--i": index + 2 }}
-                                    >
-                                        {word}
-                                    </span>
-                                ),
-                            )}
+                            {['Your', 'everyday', 'market,', 'online.'].map((word, index) => (
+                                <span key={word} className="word-rise mr-[0.25em]" style={{ '--i': index + 2 }}>
+                                    {word}
+                                </span>
+                            ))}
                         </h1>
-                        <p
-                            className="slide-in mt-4 max-w-sm text-lg text-white/90"
-                            style={{ "--delay": "500ms" }}
-                        >
-                            Browse {formatCount(stats.products, "product")} with
-                            live stock and a cart that keeps up.
+                        <p className="slide-in mt-4 max-w-sm text-lg text-white/90" style={{ '--delay': '500ms' }}>
+                            Browse {formatCount(stats.products, 'product')} with live stock and a cart that keeps up.
                         </p>
                         <Link
                             href={routes.shop()}
-                            style={{ "--delay": "650ms" }}
+                            style={{ '--delay': '650ms' }}
                             className="slide-in group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-lg font-bold text-[#2f2a8f] shadow-lg transition hover:scale-[1.03]"
                         >
                             Start shopping
@@ -269,31 +236,21 @@ function Banners({ featured, stats }) {
                             {second && (
                                 <Link
                                     href={routes.product(second.id)}
-                                    style={{ "--delay": "550ms" }}
+                                    style={{ '--delay': '550ms' }}
                                     className="fan-in absolute top-0 right-0 w-40 rotate-6 rounded-3xl border border-white/40 bg-white/20 p-2 shadow-2xl"
                                 >
-                                    <ProductImage
-                                        product={second}
-                                        className="rounded-2xl"
-                                    />
+                                    <ProductImage product={second} className="rounded-2xl" />
                                 </Link>
                             )}
                             {hero && (
                                 <Link
                                     href={routes.product(hero.id)}
-                                    style={{ "--delay": "400ms" }}
+                                    style={{ '--delay': '400ms' }}
                                     className="fan-in absolute bottom-0 left-0 w-48 -rotate-3 rounded-3xl border border-white/50 bg-white/25 p-2.5 shadow-2xl transition hover:-rotate-1"
                                 >
-                                    <ProductImage
-                                        product={hero}
-                                        className="rounded-2xl"
-                                    />
-                                    <p className="mt-2 truncate px-1 text-sm font-semibold">
-                                        {hero.name}
-                                    </p>
-                                    <p className="px-1 font-bold tabular-nums">
-                                        {formatPrice(hero.price)}
-                                    </p>
+                                    <ProductImage product={hero} className="rounded-2xl" />
+                                    <p className="mt-2 truncate px-1 text-sm font-semibold">{hero.name}</p>
+                                    <p className="px-1 font-bold tabular-nums">{formatPrice(hero.price)}</p>
                                 </Link>
                             )}
                         </div>
@@ -304,49 +261,29 @@ function Banners({ featured, stats }) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                 <Link
                     href={`${routes.shop()}?in_stock=1`}
-                    style={{ "--delay": "250ms" }}
+                    style={{ '--delay': '250ms' }}
                     className="slide-in glass-solid group flex items-center gap-5 rounded-[2rem] p-6 transition hover:-translate-y-1 hover:shadow-xl"
                 >
-                    <GlassIcon
-                        name="truck"
-                        tone="var(--mk-green)"
-                        className="size-16"
-                        iconClassName="size-7"
-                    />
+                    <GlassIcon name="truck" tone="var(--mk-green)" className="size-16" iconClassName="size-7" />
                     <span>
-                        <span className="block text-sm font-semibold text-ink-muted">
-                            Ready to ship
-                        </span>
-                        <span className="block font-display text-2xl font-bold">
-                            In stock now
-                        </span>
+                        <span className="block text-sm font-semibold text-ink-muted">Ready to ship</span>
+                        <span className="block font-display text-2xl font-bold">In stock now</span>
                         <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-accent-ink">
-                            See {stats.inStock} items{" "}
-                            <Icon name="arrow-right" className="size-4" />
+                            See {stats.inStock} items <Icon name="arrow-right" className="size-4" />
                         </span>
                     </span>
                 </Link>
                 <Link
                     href={`${routes.shop()}?sort=price_asc`}
-                    style={{ "--delay": "380ms" }}
+                    style={{ '--delay': '380ms' }}
                     className="slide-in glass-solid group flex items-center gap-5 rounded-[2rem] p-6 transition hover:-translate-y-1 hover:shadow-xl"
                 >
-                    <GlassIcon
-                        name="tag"
-                        tone="var(--mk-berry)"
-                        className="size-16"
-                        iconClassName="size-7"
-                    />
+                    <GlassIcon name="tag" tone="var(--mk-berry)" className="size-16" iconClassName="size-7" />
                     <span>
-                        <span className="block text-sm font-semibold text-ink-muted">
-                            Budget finds
-                        </span>
-                        <span className="block font-display text-2xl font-bold">
-                            Lowest prices
-                        </span>
+                        <span className="block text-sm font-semibold text-ink-muted">Budget finds</span>
+                        <span className="block font-display text-2xl font-bold">Lowest prices</span>
                         <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-accent-ink">
-                            Cheapest first{" "}
-                            <Icon name="arrow-right" className="size-4" />
+                            Cheapest first <Icon name="arrow-right" className="size-4" />
                         </span>
                     </span>
                 </Link>
@@ -358,10 +295,7 @@ function Banners({ featured, stats }) {
 function SectionTitle({ id, children, action }) {
     return (
         <div className="mb-5 flex items-end justify-between gap-4">
-            <h2
-                id={id}
-                className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
-            >
+            <h2 id={id} className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                 {children}
             </h2>
             {action}
@@ -371,10 +305,7 @@ function SectionTitle({ id, children, action }) {
 
 function SeeAll({ href = routes.shop() }) {
     return (
-        <Link
-            href={href}
-            className="flex min-h-11 items-center gap-1 font-semibold text-accent-ink hover:underline"
-        >
+        <Link href={href} className="flex min-h-11 items-center gap-1 font-semibold text-accent-ink hover:underline">
             See all <Icon name="arrow-right" className="size-4" />
         </Link>
     );
@@ -387,11 +318,7 @@ function Categories({ categories }) {
     }
 
     return (
-        <Reveal
-            as="section"
-            aria-labelledby="categories-title"
-            className="glass-solid rounded-[2rem] p-5 sm:p-7"
-        >
+        <Reveal as="section" aria-labelledby="categories-title" className="glass-solid rounded-[2rem] p-5 sm:p-7">
             <SectionTitle id="categories-title" action={<SeeAll />}>
                 Shop by category
             </SectionTitle>
@@ -402,16 +329,11 @@ function Categories({ categories }) {
                             href={shopUrl(category.id)}
                             className="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-surface"
                         >
-                            <GlassIcon
-                                name={categoryIcon(category.name)}
-                                tone={TONES[index % TONES.length]}
-                            />
+                            <GlassIcon name={categoryIcon(category.name)} tone={TONES[index % TONES.length]} />
                             <span className="min-w-0">
-                                <span className="block leading-tight font-semibold">
-                                    {category.name}
-                                </span>
+                                <span className="block leading-tight font-semibold">{category.name}</span>
                                 <span className="text-sm text-ink-muted">
-                                    {formatCount(category.productCount, "item")}
+                                    {formatCount(category.productCount, 'item')}
                                 </span>
                             </span>
                         </Link>
@@ -431,22 +353,10 @@ function Deals({ products }) {
     }
 
     return (
-        <Reveal
-            as="section"
-            aria-labelledby="deals-title"
-            className="glass-solid rounded-[2rem] p-5 sm:p-7"
-        >
-            <SectionTitle
-                id="deals-title"
-                action={<SeeAll href={`${routes.shop()}?sort=price_desc`} />}
-            >
+        <Reveal as="section" aria-labelledby="deals-title" className="glass-solid rounded-[2rem] p-5 sm:p-7">
+            <SectionTitle id="deals-title" action={<SeeAll href={`${routes.shop()}?sort=price_desc`} />}>
                 <span className="flex flex-wrap items-center gap-3">
-                    <GlassIcon
-                        name="zap"
-                        tone="var(--mk-orange)"
-                        className="size-11"
-                        iconClassName="size-5"
-                    />
+                    <GlassIcon name="zap" tone="var(--mk-orange)" className="size-11" iconClassName="size-5" />
                     Today’s Deals
                     <span
                         role="timer"
@@ -468,15 +378,11 @@ function Deals({ products }) {
                 </span>
             </SectionTitle>
 
-            <ul className="rail stagger">
+            <Carousel label="Today’s Deals">
                 {products.map((product) => {
                     const stockShare = Math.min(
                         100,
-                        Math.round(
-                            (product.availableQuantity /
-                                Math.max(product.reorderLevel * 3, 1)) *
-                                100,
-                        ),
+                        Math.round((product.availableQuantity / Math.max(product.reorderLevel * 3, 1)) * 100),
                     );
 
                     return (
@@ -485,10 +391,7 @@ function Deals({ products }) {
                                 href={routes.product(product.id)}
                                 className="group block rounded-3xl border border-line bg-card p-2.5 transition hover:-translate-y-1 hover:shadow-lg"
                             >
-                                <ProductImage
-                                    product={product}
-                                    className="rounded-2xl"
-                                />
+                                <ProductImage product={product} className="rounded-2xl" />
                                 <p className="mt-2 truncate px-1 text-sm font-semibold group-hover:underline">
                                     {product.name}
                                 </p>
@@ -513,7 +416,7 @@ function Deals({ products }) {
                         </li>
                     );
                 })}
-            </ul>
+            </Carousel>
         </Reveal>
     );
 }
@@ -523,18 +426,11 @@ function Perks() {
         <Reveal>
             <ul className="stagger grid gap-4 sm:grid-cols-3">
                 {PERKS.map((perk) => (
-                    <li
-                        key={perk.title}
-                        className="glass group flex items-center gap-4 rounded-[1.75rem] p-5"
-                    >
+                    <li key={perk.title} className="glass group flex items-center gap-4 rounded-[1.75rem] p-5">
                         <GlassIcon name={perk.icon} tone={perk.tone} />
                         <span>
-                            <span className="block font-display text-lg font-bold">
-                                {perk.title}
-                            </span>
-                            <span className="text-sm text-ink-muted">
-                                {perk.text}
-                            </span>
+                            <span className="block font-display text-lg font-bold">{perk.title}</span>
+                            <span className="text-sm text-ink-muted">{perk.text}</span>
                         </span>
                     </li>
                 ))}
@@ -565,10 +461,7 @@ function Picks({ products }) {
                     className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-lg font-bold text-page transition hover:scale-[1.03]"
                 >
                     Browse the whole Shop
-                    <Icon
-                        name="arrow-right"
-                        className="size-5 transition-transform group-hover:translate-x-1"
-                    />
+                    <Icon name="arrow-right" className="size-5 transition-transform group-hover:translate-x-1" />
                 </Link>
             </div>
         </Reveal>
@@ -599,23 +492,17 @@ export default function Landing({ featured, categories, stats }) {
 
             <MarketHeader />
 
-            <main
-                id="main"
-                className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 sm:gap-10"
-            >
+            <main id="main" className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 sm:gap-10">
                 <Banners featured={featured} stats={stats} />
                 <Categories categories={categories} />
-                <Deals products={featured.slice(0, 6)} />
+                <Deals products={featured} />
                 <Perks />
                 <Picks products={featured} />
             </main>
 
             <footer className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] text-sm text-ink-muted">
                 <Logo markClassName="size-6" />
-                <span>
-                    © {new Date().getFullYear()} Kristal · Your everyday market,
-                    online
-                </span>
+                <span>© {new Date().getFullYear()} Kristal · Your everyday market, online</span>
             </footer>
         </div>
     );

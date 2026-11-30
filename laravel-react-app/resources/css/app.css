@@ -313,21 +313,6 @@
     transform: translate(-4%, -4%);
 }
 
-/* Horizontal deal rail that snaps card by card. */
-.rail {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(10.5rem, 1fr);
-    gap: 0.875rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 0.25rem 0.5rem 0.75rem 0.25rem;
-}
-
-.rail > * {
-    scroll-snap-align: start;
-}
-
 /*
  * Homepage motion. Every animation runs once (no endless loops) and only
  * moves opacity and transform, which the GPU handles without repainting.
@@ -408,5 +393,48 @@
     .reveal .fill-bar {
         opacity: 1;
         transform: none;
+    }
+}
+
+/*
+ * Carousel track: a scroll-snap row with soft fades at whichever edge has
+ * more cards hidden behind it. The scrollbar is hidden; arrows, dots,
+ * swipe and the arrow keys move it instead.
+ */
+.carousel-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(10.5rem, calc((100% - 4 * 0.875rem) / 5));
+    gap: 0.875rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    padding: 0.25rem 0.25rem 0.75rem;
+    scrollbar-width: none;
+    --fade-start: 0px;
+    --fade-end: 3rem;
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel-track > * {
+    scroll-snap-align: start;
+}
+
+.carousel-track[data-at-start='false'] {
+    --fade-start: 3rem;
+}
+
+.carousel-track[data-at-end='true'] {
+    --fade-end: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-track {
+        scroll-behavior: auto;
     }
 }
