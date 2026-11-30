@@ -11,9 +11,9 @@ use Inertia\Response;
 class LandingController extends Controller
 {
     /**
-     * Number of in-stock products shown as floating cards and in the showcase.
+     * Number of in-stock products shown in the deal rail and the picks grid.
      */
-    private const FEATURED_COUNT = 6;
+    private const FEATURED_COUNT = 12;
 
     /**
      * The storefront's landing page: featured products, categories with

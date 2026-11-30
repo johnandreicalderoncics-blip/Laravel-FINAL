@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 /**
- * The Kristal brand mark: a faceted gem in the storefront's orange-to-pink
+ * The Kristal brand mark: a faceted gem in the storefront's indigo-to-grape
  * gradient, with lighter facets on the left for a cut-crystal look.
  * Decorative; the wordmark next to it (or the surrounding link) names it.
  */
@@ -13,9 +13,9 @@ export function LogoMark({ className = 'size-8' }) {
         <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" className={`shrink-0 ${className}`}>
             <defs>
                 <linearGradient id={`${id}-gem`} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stopColor="#ffb347" />
-                    <stop offset="0.5" stopColor="#fb7701" />
-                    <stop offset="1" stopColor="#ff4d8d" />
+                    <stop offset="0" stopColor="#a5b4fc" />
+                    <stop offset="0.5" stopColor="#3b5bfd" />
+                    <stop offset="1" stopColor="#8b5cf6" />
                 </linearGradient>
             </defs>
             {/* Gem outline: flat top table, pointed bottom. */}
@@ -37,7 +37,7 @@ export default function Logo({ markClassName = 'size-8', className = '' }) {
     return (
         <span className={`flex items-center gap-2 ${className}`}>
             <LogoMark className={markClassName} />
-            <span className="text-xl font-black tracking-tight">
+            <span className="font-display text-xl font-bold tracking-tight">
                 Kristal<span className="text-accent">.</span>
             </span>
         </span>

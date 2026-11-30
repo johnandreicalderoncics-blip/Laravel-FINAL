@@ -1,65 +1,115 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { useRef } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import GlassIcon from '../components/GlassIcon';
 import Icon from '../components/Icon';
 import Logo from '../components/Logo';
+import ProductCard from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import { formatCount, formatPrice } from '../lib/format';
 import { routes } from '../lib/routes';
-import { useReveal } from '../lib/useReveal';
 
-const HEADLINE = ['Shopping,', 'crystal', 'clear.'];
+/** Market colors, cycled across the category icons. */
+const TONES = ['var(--mk-green)', 'var(--mk-orange)', 'var(--mk-sky)', 'var(--mk-grape)', 'var(--mk-berry)', 'var(--mk-honey)'];
 
-const steps = [
-    { icon: 'search', title: 'Find it', text: 'Search or browse by category. Stock is shown on every product.' },
-    { icon: 'shopping-cart', title: 'Add it', text: 'One tap adds to your cart. Change the quantity any time.' },
-    { icon: 'package', title: 'Order it', text: 'Log in, review your cart and place your order in minutes.' },
+/** Icon for a category, picked from words in its name. */
+const CATEGORY_ICONS = [
+    [/electron|gadget|tech|computer/i, 'cpu'],
+    [/home|kitchen|house|living/i, 'home'],
+    [/school|office|book|station/i, 'pencil'],
+    [/apparel|cloth|fashion|wear/i, 'shirt'],
 ];
+
+const PERKS = [
+    { icon: 'zap', tone: 'var(--mk-honey)', title: 'Live stock', text: 'Every item shows exactly what is left.' },
+    { icon: 'shopping-cart', tone: 'var(--mk-sky)', title: 'Easy cart', text: 'Change quantities whenever you like.' },
+    { icon: 'shield-check', tone: 'var(--mk-green)', title: 'Secure checkout', text: 'Log in and order in minutes.' },
+];
+
+function categoryIcon(name) {
+    return CATEGORY_ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? 'tag';
+}
 
 function shopUrl(categoryId = null) {
     return categoryId ? `${routes.shop()}?category=${categoryId}` : routes.shop();
 }
 
-/** A section that fades up into place when it scrolls into view. */
-function Reveal({ as: Tag = 'div', delay = 0, className = '', children, ...props }) {
-    const ref = useReveal();
+/** Time left until midnight, as [hh, mm, ss], ticking every second. */
+function useMidnightCountdown() {
+    const [now, setNow] = useState(() => new Date());
 
-    return (
-        <Tag ref={ref} className={`reveal ${className}`} style={{ '--delay': `${delay}ms` }} {...props}>
-            {children}
-        </Tag>
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 1000);
+
+        return () => clearInterval(timer);
+    }, []);
+
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const seconds = Math.max(0, Math.floor((midnight - now) / 1000));
+
+    return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((part) =>
+        String(part).padStart(2, '0'),
     );
 }
 
-/** The glass navigation bar that floats over the page. */
-function GlassNav() {
+/** Floating glass header with the logo, a wide search bar, cart and account. */
+function MarketHeader() {
     const { auth, cart } = usePage().props;
-    const linkClass = 'flex min-h-11 items-center rounded-full px-4 font-semibold hover:bg-black/5 dark:hover:bg-white/10';
+    const [query, setQuery] = useState('');
+
+    function search(event) {
+        event.preventDefault();
+        router.get(routes.shop(), query.trim() ? { q: query.trim() } : {});
+    }
 
     return (
-        <header className="fixed inset-x-0 top-0 z-20 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-            <nav
-                aria-label="Main"
-                className="glass-solid glass-nav mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-5"
-            >
-                <Link href={routes.home()} aria-label="Kristal home">
+        <header className="sticky top-0 z-20 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+            <div className="glass-solid glass-nav mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] p-2 pl-4 sm:flex-nowrap sm:rounded-full">
+                <Link href={routes.home()} aria-label="Kristal home" className="flex min-h-11 items-center">
                     <Logo />
                 </Link>
-                <div className="flex items-center gap-1">
-                    <Link href={routes.shop()} className={`${linkClass} max-sm:hidden`}>
-                        Shop
-                    </Link>
+
+                <form role="search" onSubmit={search} className="relative order-last w-full sm:order-none sm:flex-1">
+                    <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Search for products"
+                        aria-label="Search products"
+                        className="min-h-11 w-full rounded-full border border-line bg-surface pr-24 pl-11 placeholder:text-ink-muted focus:bg-card"
+                    />
+                    <button
+                        type="submit"
+                        className="absolute top-1 right-1 bottom-1 rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110"
+                    >
+                        Search
+                    </button>
+                </form>
+
+                <nav aria-label="Account" className="ml-auto flex items-center gap-1 sm:ml-0">
                     <Link
                         href={routes.shop()}
-                        className={`${linkClass} gap-1.5`}
+                        className="relative flex size-11 items-center justify-center rounded-full hover:bg-surface"
                         aria-label={`${formatCount(cart.count, 'item')} in cart`}
                     >
                         <Icon name="shopping-cart" />
-                        <span className="tabular-nums" aria-hidden="true">
-                            {cart.count}
-                        </span>
+                        {cart.count > 0 && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute top-0.5 right-0.5 min-w-5 rounded-full bg-deal-fill px-1 text-center text-xs leading-5 font-bold text-white tabular-nums"
+                            >
+                                {cart.count}
+                            </span>
+                        )}
                     </Link>
                     {auth.user ? (
-                        <Link href={routes.logout()} method="post" as="button" className={linkClass}>
+                        <Link
+                            href={routes.logout()}
+                            method="post"
+                            as="button"
+                            className="flex min-h-11 items-center rounded-full px-4 font-semibold hover:bg-surface"
+                        >
                             Log Out
                         </Link>
                     ) : (
@@ -70,287 +120,253 @@ function GlassNav() {
                             Log In
                         </Link>
                     )}
-                </div>
-            </nav>
+                </nav>
+            </div>
         </header>
     );
 }
 
-/** A product as a glass card in the hero stack. */
-function FloatingCard({ product, className }) {
-    return (
-        <Link
-            href={routes.product(product.id)}
-            className={`glass-solid absolute block w-44 rounded-3xl p-2.5 sm:w-52 ${className}`}
-        >
-            <ProductImage product={product} className="rounded-2xl" />
-            <p className="mt-2 truncate px-1 text-sm font-semibold">{product.name}</p>
-            <p className="px-1 pb-1 font-black text-accent-ink tabular-nums">{formatPrice(product.price)}</p>
-        </Link>
-    );
-}
-
-function Hero({ featured, stats }) {
-    const stageRef = useRef(null);
-
-    // Lean the card stack toward the pointer (mouse only; touch keeps it still).
-    function tilt(event) {
-        if (event.pointerType !== 'mouse' || !stageRef.current) {
-            return;
-        }
-
-        const box = stageRef.current.getBoundingClientRect();
-        const x = (event.clientX - box.left) / box.width - 0.5;
-        const y = (event.clientY - box.top) / box.height - 0.5;
-        stageRef.current.style.setProperty('--ry', `${x * 14}deg`);
-        stageRef.current.style.setProperty('--rx', `${y * -14}deg`);
-    }
-
-    function resetTilt() {
-        stageRef.current?.style.setProperty('--ry', '0deg');
-        stageRef.current?.style.setProperty('--rx', '0deg');
-    }
-
-    const [first, second, third] = featured;
+/** Banner block: one big gradient promo plus two glass shortcut tiles. */
+function Banners({ featured, stats }) {
+    const [hero, second] = featured;
 
     return (
-        <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-32 pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-40 lg:pb-24">
-            <div className="text-center lg:text-left">
-                <p className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold">
-                    <Icon name="sparkles" className="size-4 text-accent-ink" />
-                    {stats.inStock} products in stock today
-                </p>
+        <section aria-label="Promotions" className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+            <div className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#2f4cf0,#6d3df2_60%,#9b4dff)] p-7 text-white shadow-xl shadow-indigo-500/20 sm:p-10">
+                <div aria-hidden="true" className="aurora -top-24 -right-20 size-96 opacity-60 [--aurora-color:#5eead4]" />
+                <div aria-hidden="true" className="aurora -bottom-32 left-1/3 size-96 opacity-50 [--aurora-color:#fb923c]" />
 
-                <h1 className="mt-6 text-5xl leading-[1.02] font-black tracking-tight sm:text-7xl">
-                    {HEADLINE.map((word, index) => (
-                        <span key={word} className="word-rise mr-[0.22em]" style={{ '--i': index }}>
-                            <span className={index === 1 ? 'text-gradient' : ''}>{word}</span>
-                        </span>
-                    ))}
-                </h1>
+                <div className="relative grid items-center gap-8 sm:grid-cols-[1.25fr_1fr]">
+                    <div>
+                        <p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-sm font-semibold">
+                            <span className="size-2 rounded-full bg-[#6ee7b7]" />
+                            {stats.inStock} items in stock today
+                        </p>
+                        <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
+                            Your everyday market, online.
+                        </h1>
+                        <p className="mt-4 max-w-sm text-lg text-white/90">
+                            Browse {formatCount(stats.products, 'product')} with live stock and a cart that keeps up.
+                        </p>
+                        <Link
+                            href={routes.shop()}
+                            className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-lg font-bold text-[#2f2a8f] shadow-lg transition hover:scale-[1.03]"
+                        >
+                            Start shopping
+                            <Icon name="arrow-right" className="size-5 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
 
-                <p
-                    className="word-rise mx-auto mt-6 max-w-md text-lg font-medium text-ink/80 sm:text-xl lg:mx-0"
-                    style={{ '--i': HEADLINE.length + 1 }}
-                >
-                    Everything for home, school and work, in one clear store. See the stock, tap to add, order in minutes.
-                </p>
-
-                <div className="word-rise mt-8 w-full" style={{ '--i': HEADLINE.length + 2 }}>
-                    <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
-                    <Link
-                        href={routes.shop()}
-                        className="group flex min-h-12 items-center gap-2 rounded-full bg-accent px-7 text-lg font-bold text-on-accent shadow-lg shadow-accent/30 transition hover:scale-[1.03] active:scale-[0.98]"
-                    >
-                        Start Shopping
-                        <Icon name="arrow-right" className="size-5 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    <a href="#categories" className="glass flex min-h-12 items-center rounded-full px-7 text-lg font-semibold">
-                        Browse Categories
-                    </a>
+                    <div className="relative h-72 max-sm:hidden">
+                        {second && (
+                            <Link
+                                href={routes.product(second.id)}
+                                className="absolute top-0 right-0 w-40 rotate-6 rounded-3xl border border-white/40 bg-white/20 p-2 shadow-2xl"
+                            >
+                                <ProductImage product={second} className="rounded-2xl" />
+                            </Link>
+                        )}
+                        {hero && (
+                            <Link
+                                href={routes.product(hero.id)}
+                                className="absolute bottom-0 left-0 w-48 -rotate-3 rounded-3xl border border-white/50 bg-white/25 p-2.5 shadow-2xl transition hover:-rotate-1"
+                            >
+                                <ProductImage product={hero} className="rounded-2xl" />
+                                <p className="mt-2 truncate px-1 text-sm font-semibold">{hero.name}</p>
+                                <p className="px-1 font-bold tabular-nums">{formatPrice(hero.price)}</p>
+                            </Link>
+                        )}
                     </div>
                 </div>
             </div>
 
-            {first && (
-                <div
-                    ref={stageRef}
-                    onPointerMove={tilt}
-                    onPointerLeave={resetTilt}
-                    className="tilt-stage relative mx-auto h-80 w-full max-w-md sm:h-[26rem]"
-                    aria-label="Featured products"
-                    role="group"
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                <Link
+                    href={`${routes.shop()}?in_stock=1`}
+                    className="glass-solid group flex items-center gap-5 rounded-[2rem] p-6 transition hover:-translate-y-1 hover:shadow-xl"
                 >
-                    <div className="tilt-card relative size-full">
-                        <div className="glass-solid absolute inset-6 rounded-[2.5rem]" aria-hidden="true" />
-                        <FloatingCard product={first} className="top-2 left-1/2 z-10 -translate-x-1/2" />
-                        {second && <FloatingCard product={second} className="bottom-0 left-0 -rotate-6" />}
-                        {third && <FloatingCard product={third} className="right-0 bottom-6 rotate-6 max-sm:hidden" />}
-                    </div>
-                </div>
-            )}
+                    <GlassIcon name="truck" tone="var(--mk-green)" className="size-16" iconClassName="size-7" />
+                    <span>
+                        <span className="block text-sm font-semibold text-ink-muted">Ready to ship</span>
+                        <span className="block font-display text-2xl font-bold">In stock now</span>
+                        <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-accent-ink">
+                            See {stats.inStock} items <Icon name="arrow-right" className="size-4" />
+                        </span>
+                    </span>
+                </Link>
+                <Link
+                    href={`${routes.shop()}?sort=price_asc`}
+                    className="glass-solid group flex items-center gap-5 rounded-[2rem] p-6 transition hover:-translate-y-1 hover:shadow-xl"
+                >
+                    <GlassIcon name="tag" tone="var(--mk-berry)" className="size-16" iconClassName="size-7" />
+                    <span>
+                        <span className="block text-sm font-semibold text-ink-muted">Budget finds</span>
+                        <span className="block font-display text-2xl font-bold">Lowest prices</span>
+                        <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-accent-ink">
+                            Cheapest first <Icon name="arrow-right" className="size-4" />
+                        </span>
+                    </span>
+                </Link>
+            </div>
         </section>
     );
 }
 
-function CategoryStrip({ categories }) {
+function SectionTitle({ id, children, action }) {
+    return (
+        <div className="mb-5 flex items-end justify-between gap-4">
+            <h2 id={id} className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                {children}
+            </h2>
+            {action}
+        </div>
+    );
+}
+
+function SeeAll({ href = routes.shop() }) {
+    return (
+        <Link href={href} className="flex min-h-11 items-center gap-1 font-semibold text-accent-ink hover:underline">
+            See all <Icon name="arrow-right" className="size-4" />
+        </Link>
+    );
+}
+
+/** Category grid with a glass icon in a market color for each aisle. */
+function Categories({ categories }) {
     if (categories.length === 0) {
         return null;
     }
 
     return (
-        <nav aria-label="Categories" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4">
-            {categories.map((category) => (
-                <Link
-                    key={category.id}
-                    href={shopUrl(category.id)}
-                    className="glass-solid rounded-full px-5 py-2 font-semibold whitespace-nowrap transition hover:-translate-y-0.5"
-                >
-                    {category.name}
-                </Link>
-            ))}
-        </nav>
-    );
-}
-
-function Bento({ categories, stats }) {
-    return (
-        <section id="categories" aria-labelledby="categories-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
-            <Reveal className="text-center">
-                <h2 id="categories-title" className="text-4xl font-black tracking-tight sm:text-5xl">
-                    Pick a category. <span className="text-ink-muted">Any category.</span>
-                </h2>
-            </Reveal>
-
-            <div className="mt-12 grid auto-rows-[minmax(10rem,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Reveal className="sm:col-span-2 lg:row-span-2">
-                    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] bg-accent p-8 text-on-accent">
-                        <div aria-hidden="true" className="absolute -top-20 -right-20 size-72 rounded-full bg-white/25 blur-2xl" />
-                        <p className="relative text-lg font-semibold">The whole store</p>
-                        <div className="relative">
-                            <p className="text-8xl leading-none font-black tracking-tighter tabular-nums">{stats.products}</p>
-                            <p className="mt-2 text-xl font-semibold">products, {stats.inStock} ready to ship</p>
-                            <Link
-                                href={routes.shop()}
-                                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-on-accent px-6 font-bold text-accent"
-                            >
-                                Browse all
-                                <Icon name="arrow-right" className="size-4" />
-                            </Link>
-                        </div>
-                    </div>
-                </Reveal>
-
+        <section aria-labelledby="categories-title" className="glass-solid rounded-[2rem] p-5 sm:p-7">
+            <SectionTitle id="categories-title" action={<SeeAll />}>
+                Shop by category
+            </SectionTitle>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {categories.map((category, index) => (
-                    <Reveal
-                        key={category.id}
-                        delay={(index + 1) * 90}
-                        className={categories.length % 2 === 1 && index === categories.length - 1 ? 'sm:col-span-2' : ''}
-                    >
+                    <li key={category.id}>
                         <Link
                             href={shopUrl(category.id)}
-                            className="glass group flex h-full flex-col justify-between rounded-[2rem] p-6 transition duration-500 hover:-translate-y-1"
+                            className="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-surface"
                         >
-                            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-tint text-accent-ink">
-                                <Icon name="package" />
-                            </span>
-                            <span>
-                                <span className="block text-2xl font-bold tracking-tight">{category.name}</span>
-                                <span className="mt-1 flex items-center gap-1 text-ink-muted">
-                                    {formatCount(category.productCount, 'product')}
-                                    <Icon
-                                        name="arrow-right"
-                                        className="size-4 opacity-0 transition duration-300 group-hover:translate-x-1 group-hover:opacity-100"
-                                    />
-                                </span>
+                            <GlassIcon name={categoryIcon(category.name)} tone={TONES[index % TONES.length]} />
+                            <span className="min-w-0">
+                                <span className="block leading-tight font-semibold">{category.name}</span>
+                                <span className="text-sm text-ink-muted">{formatCount(category.productCount, 'item')}</span>
                             </span>
                         </Link>
-                    </Reveal>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-function Showcase({ featured }) {
-    if (featured.length === 0) {
-        return null;
-    }
-
-    return (
-        <section aria-labelledby="showcase-title" className="py-20">
-            <Reveal className="mx-auto max-w-6xl px-4">
-                <h2 id="showcase-title" className="text-4xl font-black tracking-tight sm:text-5xl">
-                    Worth a closer look.
-                </h2>
-                <p className="mt-2 text-lg text-ink-muted">Our top picks, all in stock right now.</p>
-            </Reveal>
-
-            <ul className="mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 [scrollbar-width:none]">
-                {featured.map((product, index) => (
-                    <Reveal as="li" key={product.id} delay={index * 80} className="w-64 shrink-0 snap-start">
-                        <Link
-                            href={routes.product(product.id)}
-                            className="glass group block rounded-[2rem] p-3 transition duration-500 hover:-translate-y-1.5"
-                        >
-                            <div className="overflow-hidden rounded-[1.5rem]">
-                                <ProductImage
-                                    product={product}
-                                    className="rounded-[1.5rem] transition-transform duration-700 group-hover:scale-105"
-                                />
-                            </div>
-                            <p className="mt-3 px-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                                {product.category}
-                            </p>
-                            <p className="truncate px-2 text-lg font-bold">{product.name}</p>
-                            <p className="px-2 pb-2 text-xl font-black text-accent-ink tabular-nums">
-                                {formatPrice(product.price)}
-                            </p>
-                        </Link>
-                    </Reveal>
+                    </li>
                 ))}
             </ul>
         </section>
     );
 }
 
-function HowItWorks() {
-    return (
-        <section aria-labelledby="steps-title" className="mx-auto max-w-6xl px-4 py-20">
-            <Reveal className="text-center">
-                <h2 id="steps-title" className="text-4xl font-black tracking-tight sm:text-5xl">
-                    Three taps. <span className="text-gradient">Done.</span>
-                </h2>
-            </Reveal>
+/** "Today's Deals": a countdown to midnight and a sideways rail of picks. */
+function Deals({ products }) {
+    const [hours, minutes, seconds] = useMidnightCountdown();
 
-            <ol className="mt-12 grid gap-4 md:grid-cols-3">
-                {steps.map((step, index) => (
-                    <Reveal as="li" key={step.title} delay={index * 120} className="glass rounded-[2rem] p-8">
-                        <span className="flex items-center justify-between">
-                            <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-on-accent">
-                                <Icon name={step.icon} className="size-6" />
+    if (products.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby="deals-title" className="glass-solid rounded-[2rem] p-5 sm:p-7">
+            <SectionTitle id="deals-title" action={<SeeAll href={`${routes.shop()}?sort=price_desc`} />}>
+                <span className="flex flex-wrap items-center gap-3">
+                    <GlassIcon name="zap" tone="var(--mk-orange)" className="size-11" iconClassName="size-5" />
+                    Today’s Deals
+                    <span
+                        role="timer"
+                        aria-label={`Ends in ${hours} hours ${minutes} minutes`}
+                        className="flex items-center gap-1 text-base"
+                    >
+                        {[hours, minutes, seconds].map((part, index) => (
+                            <span
+                                key={index}
+                                aria-hidden="true"
+                                className="rounded-lg bg-ink px-2 py-0.5 font-sans font-bold text-page tabular-nums"
+                            >
+                                {part}
                             </span>
-                            <span className="text-5xl font-black text-ink/10 tabular-nums" aria-hidden="true">
-                                0{index + 1}
-                            </span>
-                        </span>
-                        <h3 className="mt-6 text-2xl font-bold">{step.title}</h3>
-                        <p className="mt-2 text-ink-muted">{step.text}</p>
-                    </Reveal>
-                ))}
-            </ol>
+                        ))}
+                    </span>
+                </span>
+            </SectionTitle>
+
+            <ul className="rail">
+                {products.map((product) => {
+                    const stockShare = Math.min(
+                        100,
+                        Math.round((product.availableQuantity / Math.max(product.reorderLevel * 3, 1)) * 100),
+                    );
+
+                    return (
+                        <li key={product.id}>
+                            <Link
+                                href={routes.product(product.id)}
+                                className="group block rounded-3xl border border-line bg-card p-2.5 transition hover:-translate-y-1 hover:shadow-lg"
+                            >
+                                <ProductImage product={product} className="rounded-2xl" />
+                                <p className="mt-2 truncate px-1 text-sm font-semibold group-hover:underline">{product.name}</p>
+                                <p className="px-1 text-lg font-extrabold text-deal tabular-nums">{formatPrice(product.price)}</p>
+                                <div className="mx-1 mt-2 h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+                                    <div
+                                        className="h-full rounded-full bg-[linear-gradient(90deg,var(--mk-orange),var(--mk-honey))]"
+                                        style={{ width: `${Math.max(stockShare, 10)}%` }}
+                                    />
+                                </div>
+                                <p className="mt-1 px-1 pb-1 text-xs font-semibold text-ink-muted">{product.availableQuantity} left</p>
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
         </section>
     );
 }
 
-function FinalCall() {
+function Perks() {
     return (
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-24">
-            <Reveal className="glass-solid relative overflow-hidden rounded-[2.5rem] px-6 py-16 text-center sm:px-16">
-                <div aria-hidden="true" className="aurora -top-24 -left-10 size-72 [--aurora-color:var(--aurora-1)]" />
-                <div aria-hidden="true" className="aurora -right-10 -bottom-24 size-72 [--aurora-color:var(--aurora-2)]" />
-                <div className="relative">
-                    <h2 className="text-4xl font-black tracking-tight sm:text-6xl">Ready when you are.</h2>
-                    <p className="mx-auto mt-4 max-w-md text-lg text-ink-muted">
-                        Everything is in stock and one tap away.
-                    </p>
-                    <Link
-                        href={routes.shop()}
-                        className="group mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-lg font-bold text-page transition hover:scale-[1.03]"
-                    >
-                        Open the Shop
-                        <Icon name="arrow-right" className="size-5 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-ink-muted">
-                        {['Live stock levels', 'Secure log in', 'Edit your cart any time'].map((perk) => (
-                            <li key={perk} className="flex items-center gap-1.5">
-                                <Icon name="check" className="size-4 text-success" />
-                                {perk}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </Reveal>
+        <ul className="grid gap-4 sm:grid-cols-3">
+            {PERKS.map((perk) => (
+                <li key={perk.title} className="glass group flex items-center gap-4 rounded-[1.75rem] p-5">
+                    <GlassIcon name={perk.icon} tone={perk.tone} />
+                    <span>
+                        <span className="block font-display text-lg font-bold">{perk.title}</span>
+                        <span className="text-sm text-ink-muted">{perk.text}</span>
+                    </span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/** "Picked for You": the regular product cards, ready to add to cart. */
+function Picks({ products }) {
+    if (products.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby="picks-title">
+            <SectionTitle id="picks-title" action={<SeeAll />}>
+                Picked for you
+            </SectionTitle>
+            <ul className="product-grid">
+                {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                ))}
+            </ul>
+            <div className="mt-10 text-center">
+                <Link
+                    href={routes.shop()}
+                    className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-lg font-bold text-page transition hover:scale-[1.03]"
+                >
+                    Browse the whole Shop
+                    <Icon name="arrow-right" className="size-5 transition-transform group-hover:translate-x-1" />
+                </Link>
+            </div>
         </section>
     );
 }
@@ -360,11 +376,11 @@ export default function Landing({ featured, categories, stats }) {
         <div className="relative min-h-dvh overflow-x-clip">
             <Head title="Welcome" />
 
-            {/* Aurora light behind the top of the page; it scrolls with the page. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[140vh] overflow-hidden">
-                <div className="aurora top-[-10%] left-[-10%] size-[38rem] [--aurora-color:var(--aurora-1)]" />
-                <div className="aurora top-[20%] right-[-15%] size-[34rem] [--aurora-color:var(--aurora-2)]" />
-                <div className="aurora bottom-[-15%] left-[25%] size-[30rem] [--aurora-color:var(--aurora-3)]" />
+            {/* Soft market-colored light behind the top of the page. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70rem] overflow-hidden">
+                <div className="aurora top-[-16rem] left-[-12rem] size-[40rem] [--aurora-color:var(--aurora-1)]" />
+                <div className="aurora top-[10rem] right-[-16rem] size-[36rem] [--aurora-color:var(--aurora-2)]" />
+                <div className="aurora top-[40rem] left-[20%] size-[30rem] [--aurora-color:var(--aurora-3)]" />
             </div>
 
             <a
@@ -374,19 +390,19 @@ export default function Landing({ featured, categories, stats }) {
                 Skip to content
             </a>
 
-            <GlassNav />
+            <MarketHeader />
 
-            <main id="main">
-                <Hero featured={featured} stats={stats} />
-                <CategoryStrip categories={categories} />
-                <Bento categories={categories} stats={stats} />
-                <Showcase featured={featured} />
-                <HowItWorks />
-                <FinalCall />
+            <main id="main" className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 sm:gap-10">
+                <Banners featured={featured} stats={stats} />
+                <Categories categories={categories} />
+                <Deals products={featured.slice(0, 6)} />
+                <Perks />
+                <Picks products={featured} />
             </main>
 
-            <footer className="pb-[calc(2rem+env(safe-area-inset-bottom))] text-center text-sm text-ink-muted">
-                © {new Date().getFullYear()} Kristal
+            <footer className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] text-sm text-ink-muted">
+                <Logo markClassName="size-6" />
+                <span>© {new Date().getFullYear()} Kristal · Your everyday market, online</span>
             </footer>
         </div>
     );
