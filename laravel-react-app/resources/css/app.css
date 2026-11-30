@@ -327,3 +327,86 @@
 .rail > * {
     scroll-snap-align: start;
 }
+
+/*
+ * Homepage motion. Every animation runs once (no endless loops) and only
+ * moves opacity and transform, which the GPU handles without repainting.
+ * Keyframes use `transform` while Tailwind's hover classes use the separate
+ * `translate`/`rotate` properties, so hover effects still work afterwards.
+ */
+
+/* Children of a .stagger list rise in one after another once revealed. */
+.reveal:not([data-visible='true']) .stagger > * {
+    opacity: 0;
+}
+
+.reveal[data-visible='true'] .stagger > * {
+    animation: rise-in 700ms var(--ease-apple) backwards;
+    animation-delay: calc(150ms + var(--i, 0) * 70ms);
+}
+
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+}
+
+/* Stagger order, set from each child's position. */
+.stagger > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7) { --i: 6; }
+.stagger > :nth-child(8) { --i: 7; }
+.stagger > :nth-child(9) { --i: 8; }
+.stagger > :nth-child(10) { --i: 9; }
+.stagger > :nth-child(11) { --i: 10; }
+.stagger > :nth-child(12) { --i: 11; }
+
+/* Hero product cards fan out from the middle on page load. */
+.fan-in {
+    animation: fan-in 1100ms var(--ease-apple) backwards;
+    animation-delay: var(--delay, 300ms);
+}
+
+@keyframes fan-in {
+    from { opacity: 0; transform: translate(-30%, 25%) scale(0.85); }
+}
+
+/* Banner content slides in on load. */
+.slide-in {
+    animation: slide-in 900ms var(--ease-apple) backwards;
+    animation-delay: var(--delay, 0ms);
+}
+
+@keyframes slide-in {
+    from { opacity: 0; transform: translateY(24px); }
+}
+
+/* Each new countdown digit drops into place. */
+.tick {
+    display: inline-block;
+    animation: tick 350ms var(--ease-apple);
+}
+
+@keyframes tick {
+    from { opacity: 0; transform: translateY(-45%); }
+}
+
+/* The stock bars fill up from zero once their section is revealed. */
+.reveal .fill-bar {
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1200ms var(--ease-apple) 400ms;
+}
+
+.reveal[data-visible='true'] .fill-bar {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal:not([data-visible='true']) .stagger > *,
+    .reveal .fill-bar {
+        opacity: 1;
+        transform: none;
+    }
+}
