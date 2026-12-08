@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -25,13 +26,19 @@ class CartItemController extends Controller
             ],
         ]);
 
-        $product = Product::findOrFail($data['product_id']);
-        $cartItem = $request->user()->cartItems()->firstOrNew(['product_id' => $product->product_id]);
-        $quantity = ($cartItem->exists ? $cartItem->quantity : 0) + $data['quantity'];
+        DB::transaction(function () use ($request, $data): void {
+            $product = Product::query()
+                ->whereKey($data['product_id'])
+                ->where('status', Product::STATUS_ACTIVE)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $this->ensureInStock($product, $quantity);
+            $cartItem = $request->user()->cartItems()->lockForUpdate()->firstOrNew(['product_id' => $product->product_id]);
+            $quantity = ($cartItem->exists ? $cartItem->quantity : 0) + $data['quantity'];
 
-        $cartItem->fill(['quantity' => $quantity])->save();
+            $this->ensureInStock($product, $quantity);
+            $cartItem->fill(['quantity' => $quantity])->save();
+        });
 
         return back();
     }
@@ -43,11 +50,20 @@ class CartItemController extends Controller
     {
         $data = $request->validate(['quantity' => CartItem::rules()['quantity']]);
 
-        $cartItem = $request->user()->cartItems()->where('product_id', $product->product_id)->firstOrFail();
+        abort_unless($product->isActive(), 404);
 
-        $this->ensureInStock($product, $data['quantity']);
+        DB::transaction(function () use ($request, $product, $data): void {
+            $lockedProduct = Product::query()->whereKey($product->product_id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedProduct->isActive(), 404);
 
-        $cartItem->update(['quantity' => $data['quantity']]);
+            $cartItem = $request->user()->cartItems()
+                ->where('product_id', $lockedProduct->product_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->ensureInStock($lockedProduct, $data['quantity']);
+            $cartItem->update(['quantity' => $data['quantity']]);
+        });
 
         return back();
     }

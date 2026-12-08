@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class Order extends Model
 {
@@ -148,6 +149,30 @@ class Order extends Model
         $total = $this->orderItems()->sum(DB::raw('quantity * item_price'));
 
         $this->update(['total_price' => $total]);
+    }
+
+    /**
+     * Cancel an allowed order once and restore every ordered unit to stock.
+     */
+    public function cancel(): void
+    {
+        DB::transaction(function (): void {
+            $lockedOrder = static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! in_array($lockedOrder->order_status, [self::STATUS_PENDING, self::STATUS_PROCESSING], true)) {
+                throw new RuntimeException('This order cannot be cancelled in its current status.');
+            }
+
+            $lockedOrder->update(['order_status' => self::STATUS_CANCELLED]);
+
+            foreach ($lockedOrder->orderItems()->with('product')->get() as $item) {
+                if ($item->product) {
+                    $item->product->adjustStock($item->quantity);
+                }
+            }
+        });
+
+        $this->refresh();
     }
 
     /**

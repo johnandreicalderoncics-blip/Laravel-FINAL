@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -41,6 +42,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => fn (): ?array => $request->user()?->only('user_id', 'name', 'role'),
             ],
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+            ],
             'cart' => fn (): array => $this->cartSummary($request->user()),
         ];
     }
@@ -53,7 +57,11 @@ class HandleInertiaRequests extends Middleware
      */
     private function cartSummary(?User $user): array
     {
-        $quantities = $user?->cartItems()->pluck('quantity', 'product_id') ?? collect();
+        $quantities = $user?->cartItems()
+            ->whereHas('product', fn ($query) => $query
+                ->where('status', Product::STATUS_ACTIVE)
+                ->where('available_quantity', '>', 0))
+            ->pluck('quantity', 'product_id') ?? collect();
 
         return [
             'count' => (int) $quantities->sum(),

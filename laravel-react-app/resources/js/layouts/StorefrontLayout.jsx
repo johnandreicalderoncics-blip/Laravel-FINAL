@@ -40,7 +40,8 @@ export default function StorefrontLayout({ children }) {
                         <Link href={routes.shop()} className={`${actionClass} max-sm:hidden`}>
                             Shop
                         </Link>
-                        <p
+                        <Link
+                            href={routes.cart()}
                             className="flex min-h-11 items-center gap-1.5 px-3"
                             aria-label={`${formatCount(cart.count, 'item')} in cart`}
                         >
@@ -48,12 +49,31 @@ export default function StorefrontLayout({ children }) {
                             <span className="font-bold tabular-nums" aria-hidden="true">
                                 {cart.count}
                             </span>
-                        </p>
+                        </Link>
 
                         {auth.user ? (
-                            <Link href={routes.logout()} method="post" as="button" className={actionClass}>
-                                Log Out
-                            </Link>
+                            <>
+                                {auth.user.role === 'admin' && (
+                                    <Link href={routes.adminUsers()} className={actionClass}>Users</Link>
+                                )}
+                                {(auth.user.role === 'admin' || auth.user.role === 'employee') && (
+                                    <Link href={routes.catalog()} className={actionClass}>Catalog</Link>
+                                )}
+                                {(auth.user.role === 'admin' || auth.user.role === 'employee') && (
+                                    <Link href={routes.inventory()} className={actionClass}>Inventory</Link>
+                                )}
+                                {(auth.user.role === 'admin' || auth.user.role === 'employee') && (
+                                    <Link href={routes.reports()} className={actionClass}>Reports</Link>
+                                )}
+                                {auth.user.role === 'admin' && (
+                                    <Link href={routes.logs()} className={actionClass}>Logs</Link>
+                                )}
+                                <Link href={routes.orders()} className={actionClass}>Orders</Link>
+                                <Link href={routes.profile()} className={actionClass}>Profile</Link>
+                                <Link href={routes.logout()} method="post" as="button" className={actionClass}>
+                                    Log Out
+                                </Link>
+                            </>
                         ) : (
                             <Link
                                 href={routes.login()}

@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import StorefrontLayout from '../../layouts/StorefrontLayout';
 import { routes } from '../../lib/routes';
 
@@ -71,6 +71,10 @@ export default function Login() {
                 >
                     Log In
                 </button>
+                <div className="flex justify-between gap-4 text-sm font-semibold">
+                    <Link href={routes.register()} className="underline">Create account</Link>
+                    <Link href={routes.forgotPassword()} className="underline">Forgot password?</Link>
+                </div>
             </form>
         </StorefrontLayout>
     );
