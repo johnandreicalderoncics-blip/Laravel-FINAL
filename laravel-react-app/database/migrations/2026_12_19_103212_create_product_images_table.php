@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Storage;
 return new class extends Migration
 {
     /**
-     * Product photos live in the database, because hosts such as Vercel have
-     * no disk that keeps uploaded files. One photo per product.
+     * Product photos live in the database, because hosts such as Vercel and
+     * Render have no disk that keeps uploaded files. One photo per product.
+     * The photo is stored base64-encoded in a text column: PDO sends strings
+     * to PostgreSQL as text, which can't hold the zero bytes every image has.
      * products.image now holds the photo's checksum, which the photo's URL
      * carries so browsers fetch a new photo as soon as it changes.
      * Photos uploaded earlier to the public disk are copied in.
@@ -20,13 +22,9 @@ return new class extends Migration
         Schema::create('product_images', function (Blueprint $table) {
             $table->foreignId('product_id')->primary()->constrained('products', 'product_id')->cascadeOnDelete();
             $table->string('mime_type', 50);
-            $table->binary('data');
+            $table->longText('data');
             $table->timestamps();
         });
-
-        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            DB::statement('ALTER TABLE product_images MODIFY data MEDIUMBLOB NOT NULL');
-        }
 
         $this->copyPhotosFromPublicDisk();
     }
@@ -64,7 +62,7 @@ return new class extends Migration
                 DB::table('product_images')->insert([
                     'product_id' => $product->product_id,
                     'mime_type' => $disk->mimeType($product->image) ?: 'application/octet-stream',
-                    'data' => $contents,
+                    'data' => base64_encode($contents),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

@@ -8,6 +8,7 @@ use App\Models\ProductImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -37,6 +38,7 @@ class ProductImageTest extends TestCase
 
         $this->assertSame(sha1($photo->get()), $product->image);
         $this->assertSame($photo->get(), $product->productImage->contents());
+        $this->assertSame(base64_encode($photo->get()), DB::table('product_images')->value('data'));
         Storage::disk('public')->assertDirectoryEmpty('/');
 
         $this->get(route('home'))

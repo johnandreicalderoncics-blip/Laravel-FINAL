@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ProductImageFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,10 +55,22 @@ class ProductImage extends Model
     }
 
     /**
-     * The photo's bytes. PostgreSQL returns binary columns as a stream.
+     * The photo's bytes.
      */
     public function contents(): string
     {
-        return is_resource($this->data) ? stream_get_contents($this->data) : (string) $this->data;
+        return $this->data;
+    }
+
+    /**
+     * Stored base64-encoded so every database can hold it as text; read and
+     * written as the raw bytes.
+     */
+    protected function data(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $value): string => base64_decode($value),
+            set: fn (string $value): string => base64_encode($value),
+        );
     }
 }

@@ -90,7 +90,7 @@ Change the admin password before the system is shown or deployed anywhere public
 | `categories` | `category_id` | `category_name` (unique), `description` |
 | `products` | `product_id` | `category_id`, `product_name`, `description`, `price`, `available_quantity`, `reorder_level`, `image`, `status` (active / inactive) |
 | `inventories` | `inventory_id` | `product_id` (unique – one row per product), `quantity_in_stock`, `last_stock_update` |
-| `product_images` | `product_id` | `mime_type`, `data` (the photo itself, up to 2 MB), `created_at`, `updated_at` – at most one photo per product |
+| `product_images` | `product_id` | `mime_type`, `data` (the photo itself, up to 2 MB, base64-encoded), `created_at`, `updated_at` – at most one photo per product |
 | `orders` | `order_id` | `user_id`, `order_date`, `total_price`, `order_status` (pending / processing / completed / cancelled), `shipping_address`, `contact_number`, `payment_method` (cash_on_delivery / gcash / bank_transfer / card) |
 | `order_items` | `order_item_id` | `order_id`, `product_id`, `quantity`, `item_price` (price at the time of the order) |
 | `cart_items` | `cart_item_id` | `user_id`, `product_id`, `quantity` (one row per product per user) |
