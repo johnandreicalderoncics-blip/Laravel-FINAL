@@ -6,7 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ManagedProductController extends Controller
@@ -14,14 +14,18 @@ class ManagedProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate(Product::rules());
+        unset($validated['image']);
 
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
-        } else {
-            unset($validated['image']);
-        }
+        $product = DB::transaction(function () use ($request, $validated): Product {
+            $product = Product::create($validated);
 
-        $product = Product::create($validated);
+            if ($request->hasFile('image')) {
+                $product->storeImage($request->file('image'));
+            }
+
+            return $product;
+        });
+
         ActivityLog::record($request->user(), "Created product {$product->product_name}");
 
         return back()->with('status', 'Product created.');
@@ -30,18 +34,16 @@ class ManagedProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $validated = $request->validate(Product::rules());
+        unset($validated['image']);
 
-        if ($request->hasFile('image')) {
-            $oldImage = $product->image;
-            $validated['image'] = $request->file('image')->store('products', 'public');
-            if ($oldImage) {
-                Storage::disk('public')->delete($oldImage);
+        DB::transaction(function () use ($request, $product, $validated): void {
+            $product->update($validated);
+
+            if ($request->hasFile('image')) {
+                $product->storeImage($request->file('image'));
             }
-        } else {
-            unset($validated['image']);
-        }
+        });
 
-        $product->update($validated);
         ActivityLog::record($request->user(), "Updated product {$product->product_name}");
 
         return back()->with('status', 'Product updated.');
@@ -72,9 +74,6 @@ class ManagedProductController extends Controller
         }
 
         $name = $product->product_name;
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
         $product->delete();
         ActivityLog::record($request->user(), "Deleted product {$name}");
 

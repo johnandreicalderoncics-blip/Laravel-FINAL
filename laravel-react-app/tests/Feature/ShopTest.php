@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -39,8 +40,8 @@ class ShopTest extends TestCase
             'price' => 85,
             'available_quantity' => 7,
             'reorder_level' => 10,
-            'image' => 'products/iced-tea.jpg',
         ]);
+        $productImage = ProductImage::factory()->create(['product_id' => $product->product_id]);
 
         $this->get(route('shop.index'))
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -49,7 +50,10 @@ class ShopTest extends TestCase
                 ->where('products.0.category', 'Drinks')
                 ->where('products.0.availableQuantity', 7)
                 ->where('products.0.reorderLevel', 10)
-                ->where('products.0.imageUrl', fn (string $url) => str_ends_with($url, '/storage/products/iced-tea.jpg'))
+                ->where('products.0.imageUrl', route('products.image', [
+                    'product' => $product->product_id,
+                    'v' => sha1($productImage->contents()),
+                ]))
             );
     }
 

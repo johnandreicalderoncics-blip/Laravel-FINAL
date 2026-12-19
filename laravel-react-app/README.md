@@ -90,6 +90,7 @@ Change the admin password before the system is shown or deployed anywhere public
 | `categories` | `category_id` | `category_name` (unique), `description` |
 | `products` | `product_id` | `category_id`, `product_name`, `description`, `price`, `available_quantity`, `reorder_level`, `image`, `status` (active / inactive) |
 | `inventories` | `inventory_id` | `product_id` (unique – one row per product), `quantity_in_stock`, `last_stock_update` |
+| `product_images` | `product_id` | `mime_type`, `data` (the photo itself, up to 2 MB), `created_at`, `updated_at` – at most one photo per product |
 | `orders` | `order_id` | `user_id`, `order_date`, `total_price`, `order_status` (pending / processing / completed / cancelled), `shipping_address`, `contact_number`, `payment_method` (cash_on_delivery / gcash / bank_transfer / card) |
 | `order_items` | `order_item_id` | `order_id`, `product_id`, `quantity`, `item_price` (price at the time of the order) |
 | `cart_items` | `cart_item_id` | `user_id`, `product_id`, `quantity` (one row per product per user) |
@@ -102,7 +103,7 @@ Column names changed from the first version of the migrations: `users.user_role`
 
 - **Category is its own table.** Products point to it with `category_id` (nullable = uncategorised). This gives the admin a category list to manage and the product form a dropdown, and avoids the same category being typed three different ways.
 - **The cart is a table (`cart_items`).** A logged-in customer keeps their cart across devices and logins. If Member 3 prefers a session cart, the table can simply stay unused – nothing else depends on it.
-- **`image` stores a file path**, for example `products/mouse.jpg` on the `public` disk. It is empty in the sample data.
+- **Product photos are stored in the database** (`product_images`), not as files, because Vercel has no disk that keeps uploaded files. `products.image` holds the photo's checksum (empty = no photo), so pages can build the photo's URL without loading the photo. `$product->imageUrl()` (or `imageUrl` in `toStorefrontArray()`) gives `/products/{id}/image?v={checksum}`, which sends the photo from the database. A new photo gets a new checksum and so a new URL, which lets browsers cache each photo for a year. Upload with `$product->storeImage($request->file('image'))`. Don't eager-load `productImage` on listing pages: it loads the photo bytes.
 - **`products.status = inactive`** hides a product from customers without deleting it.
 - **`products.reorder_level`** (default 10) is the low-stock threshold: a product is low on stock when its quantity is at or below this number.
 
@@ -116,6 +117,7 @@ Column names changed from the first version of the migrations: `users.user_role`
 | `products.category_id` → `categories` | **Block** | A category that still has products can't be deleted |
 | `order_items.order_id` → `orders` | **Cascade** | Deleting an order deletes its items |
 | `inventories.product_id` → `products` | **Cascade** | Deleting a product deletes its stock row |
+| `product_images.product_id` → `products` | **Cascade** | Deleting a product deletes its photo |
 | `cart_items.user_id` → `users` | **Cascade** | Deleting a user empties their cart |
 | `cart_items.product_id` → `products` | **Cascade** | Deleting a product removes it from all carts |
 

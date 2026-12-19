@@ -6,7 +6,6 @@ use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,9 +33,7 @@ class CartController extends Controller
                 'cartItemId' => $item->cart_item_id,
                 'productId' => $item->product_id,
                 'name' => $item->product->product_name,
-                'imageUrl' => $item->product->image
-                    ? Storage::disk('public')->url($item->product->image)
-                    : null,
+                'imageUrl' => $item->product->imageUrl(),
                 'price' => (float) $item->product->price,
                 'quantity' => $item->quantity,
                 'availableQuantity' => $item->product->available_quantity,

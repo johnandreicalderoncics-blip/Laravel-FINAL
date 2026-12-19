@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 
@@ -82,6 +82,41 @@ class Product extends Model
     }
 
     /**
+     * The stored photo, bytes included. Don't eager-load it on listing pages:
+     * imageUrl() only needs the image column.
+     */
+    public function productImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class, 'product_id', 'product_id');
+    }
+
+    /**
+     * Save an uploaded photo in the database, replacing any earlier one.
+     */
+    public function storeImage(UploadedFile $file): void
+    {
+        $this->productImage()->updateOrCreate([], [
+            'mime_type' => $file->getMimeType(),
+            'data' => $file->get(),
+        ]);
+
+        $this->refresh();
+    }
+
+    /**
+     * Where the browser loads the product's photo from, or null when there
+     * is none. The checksum in the URL changes whenever the photo does.
+     */
+    public function imageUrl(): ?string
+    {
+        if ($this->image === null) {
+            return null;
+        }
+
+        return route('products.image', ['product' => $this->product_id, 'v' => $this->image]);
+    }
+
+    /**
      * Products customers are allowed to see and buy.
      */
     public function scopeActive(Builder $query): void
@@ -125,7 +160,7 @@ class Product extends Model
             'category' => $this->category?->category_name,
             'availableQuantity' => $this->available_quantity,
             'reorderLevel' => $this->reorder_level,
-            'imageUrl' => $this->image ? Storage::disk('public')->url($this->image) : null,
+            'imageUrl' => $this->imageUrl(),
         ];
     }
 
