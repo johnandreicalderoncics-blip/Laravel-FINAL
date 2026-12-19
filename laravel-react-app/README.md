@@ -210,6 +210,19 @@ php artisan migrate:fresh --seed
 mysqldump -u root -p --no-tablespaces --skip-comments ordering_system > database/ordering_system.sql
 ```
 
+## Hosting on Render (free tier)
+
+`render.yaml` in the repository root describes the whole deployment: a free web service built from `laravel-react-app/Dockerfile`, and a free PostgreSQL database. To deploy, open the Render dashboard, choose **New → Blueprint**, pick this repository and the branch to deploy, then **Apply**. The first build takes about 5–10 minutes.
+
+Each time the container starts, `render-start.sh` caches the config, runs `php artisan migrate --force`, and seeds the sample data (`SEED_SAMPLE_DATA=true`; the seeders skip data that already exists). So the seeded accounts in [Login accounts](#login-accounts) work on the hosted site too. **Change the admin password straight after the first deploy**, because `password` is public.
+
+Things to know about the free tier:
+
+- The site sleeps after 15 minutes without visits; the next visit takes about a minute while it wakes.
+- The free database is deleted 30 days after it is created.
+- There is no lasting disk. Product photos are stored in the database, so they survive restarts.
+- Password-reset emails are not sent (`MAIL_MAILER=log`); they only appear in the Render logs.
+
 ## Tests
 
 ```bash
