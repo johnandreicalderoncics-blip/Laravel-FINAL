@@ -7,21 +7,16 @@ return new class extends Migration
 {
     /**
      * Database-level input rules: prices can't be negative and ordered
-     * quantities must be at least 1. Stock columns are already unsigned.
+     * quantities must be at least 1.
      *
      * @var array<string, array<string, string>>
      */
     private array $constraints = [
         'products' => [
             'chk_products_price' => 'price >= 0',
-            'chk_products_available_quantity' => 'available_quantity >= 0',
-            'chk_products_reorder_level' => 'reorder_level >= 0',
         ],
         'orders' => [
             'chk_orders_total_price' => 'total_price >= 0',
-        ],
-        'inventories' => [
-            'chk_inventories_quantity_in_stock' => 'quantity_in_stock >= 0',
         ],
         'order_items' => [
             'chk_order_items_quantity' => 'quantity >= 1',
