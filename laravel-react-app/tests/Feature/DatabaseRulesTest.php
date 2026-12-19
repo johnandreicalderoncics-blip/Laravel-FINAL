@@ -98,6 +98,7 @@ class DatabaseRulesTest extends TestCase
         $badWrites = [
             fn () => DB::table('products')->insert(['product_name' => 'Negative', 'price' => -1]),
             fn () => DB::table('products')->where('product_id', $product->product_id)->update(['available_quantity' => -1]),
+            fn () => DB::table('products')->where('product_id', $product->product_id)->update(['reorder_level' => -1]),
             fn () => DB::table('orders')->where('order_id', $order->order_id)->update(['total_price' => -1]),
             fn () => DB::table('order_items')->insert(['order_id' => $order->order_id, 'product_id' => $product->product_id, 'quantity' => 0, 'item_price' => 10]),
             fn () => DB::table('order_items')->insert(['order_id' => $order->order_id, 'product_id' => $product->product_id, 'quantity' => 1, 'item_price' => -10]),

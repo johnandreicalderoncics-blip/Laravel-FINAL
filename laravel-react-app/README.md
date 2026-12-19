@@ -6,16 +6,16 @@ Laravel 13 + React (Vite) ordering system. This README covers how to get the pro
 
 | Tool | Version |
 | --- | --- |
-| PHP | 8.4 or newer (the project was created on 8.5), with the `pdo_mysql` extension |
+| PHP | 8.4 or newer (the project was created on 8.5), with `pdo_mysql` locally or `pdo_pgsql` for PostgreSQL |
 | Composer | 2.x |
 | Node.js + npm | Node 20.19+ or 22.12+ |
-| Database | MySQL 8.0.16+ or MariaDB 10.4+ (XAMPP's MariaDB is fine) |
+| Database | MySQL 8.0.16+ or MariaDB 10.4+ locally; PostgreSQL for a temporary Render demo |
 
 ## Deploying on Render
 
-This is a dynamic Laravel application, so deploy it as a **Web Service** with the **Docker** runtime, not as a Static Site. Set the Root Directory to `laravel-react-app`; the Dockerfile installs production Composer dependencies and builds the Vite assets, so no separate Publish Directory is needed.
+This is a dynamic Laravel application, so deploy it as a **Web Service** with the **Docker** runtime, not as a Static Site. Set the Root Directory to `laravel-react-app`; the Dockerfile installs production Composer dependencies, both MySQL and PostgreSQL PDO drivers, and builds the Vite assets, so no separate Publish Directory is needed.
 
-The app's current database configuration targets MySQL/MariaDB. Connect a compatible hosted database and set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in the Render service's environment. Do not point it at Render PostgreSQL unless the migrations and queries have first been verified against PostgreSQL.
+Local development uses MySQL/MariaDB. For a no-cost Render demo, you can use Render PostgreSQL by setting `DB_CONNECTION=pgsql` and the PostgreSQL host, port, database, username, and password in the web service's environment. The migrations support PostgreSQL, including the legacy product-category repair. Verify the app against the deployed PostgreSQL database before relying on it. Render's Free PostgreSQL expires 30 days after creation, so it isn't suitable for persistent production data.
 
 Set these production values in Render as well:
 
@@ -25,6 +25,12 @@ APP_DEBUG=false
 APP_KEY=<fresh key from php artisan key:generate --show>
 APP_URL=https://<your-render-service>.onrender.com
 ASSET_URL=https://<your-render-service>.onrender.com
+DB_CONNECTION=pgsql
+DB_HOST=<Render PostgreSQL internal hostname>
+DB_PORT=5432
+DB_DATABASE=<Render PostgreSQL database name>
+DB_USERNAME=<Render PostgreSQL username>
+DB_PASSWORD=<Render PostgreSQL password>
 ```
 
 Do not upload the local `.env` file or reuse its `APP_KEY`. After the database is reachable, run `php artisan migrate --force` using Render's pre-deploy command or service shell before serving traffic. Never use `migrate:fresh` against production.

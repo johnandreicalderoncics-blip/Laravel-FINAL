@@ -39,11 +39,14 @@ return new class extends Migration
         }
 
         if ($hadLegacyCategory) {
-            DB::statement(
-                'UPDATE products p
-                 LEFT JOIN categories c ON c.category_name = p.category
-                 SET p.category_id = c.category_id'
-            );
+            DB::table('products')
+                ->whereNotNull('category')
+                ->update([
+                    'category_id' => DB::raw(
+                        '(SELECT category_id FROM categories WHERE categories.category_name = products.category)'
+                    ),
+                ]);
+
             Schema::table('products', function (Blueprint $table) {
                 $table->dropColumn('category');
             });
