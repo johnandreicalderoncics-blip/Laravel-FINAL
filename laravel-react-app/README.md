@@ -11,6 +11,24 @@ Laravel 13 + React (Vite) ordering system. This README covers how to get the pro
 | Node.js + npm | Node 20.19+ or 22.12+ |
 | Database | MySQL 8.0.16+ or MariaDB 10.4+ (XAMPP's MariaDB is fine) |
 
+## Deploying on Render
+
+This is a dynamic Laravel application, so deploy it as a **Web Service** with the **Docker** runtime, not as a Static Site. Set the Root Directory to `laravel-react-app`; the Dockerfile installs production Composer dependencies and builds the Vite assets, so no separate Publish Directory is needed.
+
+The app's current database configuration targets MySQL/MariaDB. Connect a compatible hosted database and set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in the Render service's environment. Do not point it at Render PostgreSQL unless the migrations and queries have first been verified against PostgreSQL.
+
+Set these production values in Render as well:
+
+```text
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=<fresh key from php artisan key:generate --show>
+APP_URL=https://<your-render-service>.onrender.com
+ASSET_URL=https://<your-render-service>.onrender.com
+```
+
+Do not upload the local `.env` file or reuse its `APP_KEY`. After the database is reachable, run `php artisan migrate --force` using Render's pre-deploy command or service shell before serving traffic. Never use `migrate:fresh` against production.
+
 ## Setup
 
 All commands run inside the `laravel-react-app` folder.
