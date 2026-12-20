@@ -160,14 +160,14 @@ export default function CatalogIndex({ products, categories, filters }) {
 
                     <div className="space-y-3">
                         {products.data.map((product) => (
-                            <div key={product.product_id} className="grid gap-3 rounded-xl bg-surface p-3 md:grid-cols-[1fr_150px_100px_170px] md:items-center">
+                            <div key={product.product_id} className="grid gap-3 rounded-xl bg-surface p-3 md:grid-cols-[minmax(0,1fr)_100px_80px_185px] md:items-center">
                                 <div>
                                     <p className="font-bold">{product.product_name}</p>
                                     <p className="text-sm text-ink-muted">{product.category?.category_name || 'Uncategorized'} · ₱{Number(product.price).toFixed(2)}</p>
                                 </div>
                                 <span className="text-sm">{product.available_quantity} in stock</span>
                                 <span className="text-sm font-semibold">{product.status}</span>
-                                <div className="flex gap-2">
+                                <div className="min-w-0 flex flex-wrap items-center justify-end gap-2">
                                     <button type="button" onClick={() => beginEdit(product)} className="min-h-10 rounded-full border border-line px-3">Edit</button>
                                     {product.status === 'active' ? (
                                         <button type="button" onClick={() => router.post(`/catalog/products/${product.product_id}/archive`)} className="min-h-10 flex-1 rounded-full border border-line px-3">Archive</button>
