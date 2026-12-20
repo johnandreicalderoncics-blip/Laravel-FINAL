@@ -136,8 +136,10 @@ class Order extends Model
     {
         return static::query()
             ->toBase()
+            ->select('order_status')
+            ->selectRaw('COUNT(*) AS status_count')
             ->groupBy('order_status')
-            ->pluck(DB::raw('COUNT(*)'), 'order_status')
+            ->pluck('status_count', 'order_status')
             ->map(fn (mixed $count): int => (int) $count);
     }
 
