@@ -34,13 +34,13 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertDatabaseCount('users', 5);
         $this->assertDatabaseCount('categories', 4);
-        $this->assertDatabaseCount('products', 13);
-        $this->assertDatabaseCount('inventories', 13);
+        $this->assertDatabaseCount('products', 27);
+        $this->assertDatabaseCount('inventories', 27);
         $this->assertDatabaseCount('orders', 8);
         $this->assertDatabaseCount('order_items', 14);
         $this->assertDatabaseCount('cart_items', 2);
         $this->assertDatabaseCount('logs', 11);
-        $this->assertDatabaseCount('product_images', 12);
+        $this->assertDatabaseCount('product_images', 27);
 
         $mouse = Product::where('product_name', 'Wireless Mouse')->sole();
         $this->assertSame(sha1($mouse->productImage->contents()), $mouse->image);
