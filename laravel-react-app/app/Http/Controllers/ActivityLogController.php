@@ -36,7 +36,7 @@ class ActivityLogController extends Controller
         $logs->getCollection()->transform(fn (ActivityLog $log): array => [
             'id' => $log->log_id,
             'userId' => $log->user_id,
-            'userName' => $log->user?->name,
+            'userName' => $log->user?->name ?? 'Deleted user',
             'action' => $log->action,
             'timestamp' => $log->timestamp->toISOString(),
         ]);

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Order;
 use App\Models\ActivityLog;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -114,6 +114,9 @@ class PhaseTwoTest extends TestCase
         $admin = User::factory()->admin()->create();
         $customer = User::factory()->create();
         Order::factory()->create(['user_id' => $customer->user_id]);
+        Order::factory()->state(['order_status' => Order::STATUS_PROCESSING])->create([
+            'user_id' => $customer->user_id,
+        ]);
 
         $this->actingAs($admin)
             ->from(route('admin.users.index'))
@@ -121,23 +124,70 @@ class PhaseTwoTest extends TestCase
             ->delete(route('admin.users.destroy', $customer))
             ->assertInertia(fn ($page) => $page->where(
                 'errors.user',
-                'This user has order or activity history and cannot be deleted. Deactivate the account instead.',
+                'This user has pending or processing orders and cannot be deleted. Resolve or cancel them first.',
             ));
 
         $this->assertDatabaseHas('users', ['user_id' => $customer->user_id]);
     }
 
-    public function test_admin_cannot_delete_user_with_activity_history(): void
+    public function test_admin_can_delete_user_with_completed_or_cancelled_orders_and_preserve_order_history(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->create();
+        $completed = Order::factory()->completed()->create(['user_id' => $customer->user_id]);
+        $cancelled = Order::factory()->cancelled()->create(['user_id' => $customer->user_id]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $customer))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('users', ['user_id' => $customer->user_id]);
+        $this->assertDatabaseHas('orders', [
+            'order_id' => $completed->order_id,
+            'order_status' => Order::STATUS_COMPLETED,
+            'user_id' => null,
+        ]);
+        $this->assertDatabaseHas('orders', [
+            'order_id' => $cancelled->order_id,
+            'order_status' => Order::STATUS_CANCELLED,
+            'user_id' => null,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('orders.show', $completed))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('order.customer.name', 'Deleted user')
+                ->where('order.customer.email', null));
+
+        $this->actingAs($admin)
+            ->get(route('reports.index'))
+            ->assertInertia(fn ($page) => $page
+                ->where('completedOrders.data.0.customer', 'Deleted user'));
+    }
+
+    public function test_admin_can_delete_user_with_activity_history_and_preserve_logs(): void
     {
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create();
-        ActivityLog::record($user, 'Signed in');
+        $log = ActivityLog::record($user, 'Signed in');
 
         $this->actingAs($admin)
             ->delete(route('admin.users.destroy', $user))
-            ->assertSessionHasErrors('user');
+            ->assertRedirect();
 
-        $this->assertDatabaseHas('users', ['user_id' => $user->user_id]);
+        $this->assertDatabaseMissing('users', ['user_id' => $user->user_id]);
+        $this->assertDatabaseHas('logs', [
+            'log_id' => $log->log_id,
+            'user_id' => null,
+            'action' => 'Signed in',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('logs.index', ['action' => 'Signed in']))
+            ->assertInertia(fn ($page) => $page
+                ->where('logs.data.0.userName', 'Deleted user')
+                ->where('logs.data.0.userId', null));
     }
 
     public function test_admin_cannot_remove_the_last_active_admin(): void

@@ -43,7 +43,7 @@ class OrderController extends Controller
             'total' => (float) $order->total_price,
             'paymentMethod' => $order->payment_method,
             'customer' => $isStaff ? [
-                'name' => $order->user?->name,
+                'name' => $order->user?->name ?? 'Deleted user',
                 'email' => $order->user?->email,
             ] : null,
             'itemCount' => $order->orderItems->sum('quantity'),
@@ -77,8 +77,8 @@ class OrderController extends Controller
                 'contactNumber' => $order->contact_number,
                 'paymentMethod' => $order->payment_method,
                 'customer' => $isStaff ? [
-                    'name' => $order->user->name,
-                    'email' => $order->user->email,
+                    'name' => $order->user?->name ?? 'Deleted user',
+                    'email' => $order->user?->email,
                 ] : null,
                 'items' => $order->orderItems->map(fn ($item): array => [
                     'name' => $item->product?->product_name ?? 'Unavailable product',

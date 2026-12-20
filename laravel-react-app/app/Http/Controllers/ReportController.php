@@ -38,7 +38,7 @@ class ReportController extends Controller
                 fputcsv($output, [
                     $order->order_id,
                     $order->order_date->toDateString(),
-                    $order->user?->name,
+                    $order->user?->name ?? 'Deleted user',
                     $order->user?->email,
                     $order->order_status,
                     number_format((float) $order->total_price, 2, '.', ''),
@@ -72,7 +72,7 @@ class ReportController extends Controller
         $completed->getCollection()->transform(fn (Order $order): array => [
             'id' => $order->order_id,
             'date' => $order->order_date->toDateString(),
-            'customer' => $order->user?->name,
+            'customer' => $order->user?->name ?? 'Deleted user',
             'total' => (float) $order->total_price,
             'itemCount' => $order->orderItems->sum('quantity'),
         ]);

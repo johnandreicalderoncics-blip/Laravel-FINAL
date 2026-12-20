@@ -116,7 +116,7 @@ class UserController extends Controller
 
         if ($user->orders()->whereIn('order_status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])->exists()) {
             throw ValidationException::withMessages([
-                'user' => 'This user has unfinished orders and cannot be deleted. Resolve or cancel their orders first.',
+                'user' => 'This user has pending or processing orders and cannot be deleted. Resolve or cancel them first.',
             ]);
         }
 
