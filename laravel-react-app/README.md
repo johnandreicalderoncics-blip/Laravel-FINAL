@@ -33,7 +33,7 @@ DB_USERNAME=<Render PostgreSQL username>
 DB_PASSWORD=<Render PostgreSQL password>
 ```
 
-Do not upload the local `.env` file or reuse its `APP_KEY`. The Docker entrypoint runs `php artisan migrate --force` and the idempotent `ProductPhotoSeeder` before Apache starts, so configure the database environment variables before deployment. The seeder adds sample photos only to products that do not already have one. This startup approach is intended for Render's single-instance Free demo, where the pre-deploy command and service shell are unavailable. Never use `migrate:fresh` against production.
+Do not upload the local `.env` file or reuse its `APP_KEY`. The Docker entrypoint runs `php artisan migrate --force` and then the idempotent `CategorySeeder`, `ProductSeeder` and `ProductPhotoSeeder` before Apache starts, so configure the database environment variables before deployment. These seeders only add sample categories, products and photos that are missing: existing rows, stock levels and uploaded photos are left alone, but a sample product that was deleted comes back on the next start. This startup approach is intended for Render's single-instance Free demo, where the pre-deploy command and service shell are unavailable. Never use `migrate:fresh` against production.
 
 ## Setup
 
