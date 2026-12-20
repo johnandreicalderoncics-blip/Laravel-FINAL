@@ -40,6 +40,11 @@ class DatabaseSeederTest extends TestCase
         $this->assertDatabaseCount('order_items', 14);
         $this->assertDatabaseCount('cart_items', 2);
         $this->assertDatabaseCount('logs', 11);
+        $this->assertDatabaseCount('product_images', 8);
+
+        $mouse = Product::where('product_name', 'Wireless Mouse')->sole();
+        $this->assertSame(sha1($mouse->productImage->contents()), $mouse->image);
+        $this->get($mouse->imageUrl())->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     }
 
     public function test_the_sample_data_gives_the_shared_queries_something_to_show(): void
