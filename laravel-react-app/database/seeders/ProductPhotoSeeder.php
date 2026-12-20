@@ -24,6 +24,10 @@ class ProductPhotoSeeder extends Seeder
         'Cotton T-Shirt (Plain White)' => ['file' => 'cotton-t-shirt.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:Czech_Wikiversity_promo_T-shirt_005.JPG'],
         'Canvas Tote Bag' => ['file' => 'canvas-tote-bag.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:Reusable_Bag_3.jpg'],
         'Baseball Cap' => ['file' => 'baseball-cap.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:FERIA_EXPO_VIVE_CALLAO_VERANO_2025_11.jpg'],
+        'Mechanical Keyboard' => ['file' => 'mechanical-keyboard.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:Computer_Keyboard_Simultaneous_Keys_Above.jpg'],
+        'USB-C Charging Cable 1m' => ['file' => 'usb-c-charging-cable.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:USB-C-connector-and-cable.png'],
+        'Non-stick Frying Pan 24cm' => ['file' => 'non-stick-frying-pan.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:Splatter_guard_on_frying_pan.JPG'],
+        'Desk Organizer' => ['file' => 'desk-organizer.jpg', 'source' => 'https://commons.wikimedia.org/wiki/File:USVI_IMG_5202_-_Minimalist_desk_with_colorful_pencils_in_a_cardboard_holder_a_cup_holding_pens_and_scissors_and_a_notebook_with_botanical_patterns_all_under_soft_light.jpg'],
     ];
 
     /**
