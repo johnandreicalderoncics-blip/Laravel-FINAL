@@ -107,16 +107,22 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        if ($request->user()->is($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'You cannot delete the account that is currently signed in.',
+            ]);
+        }
+
         if ($user->orders()->exists() || $user->activityLogs()->exists()) {
             throw ValidationException::withMessages([
-                'user' => 'Users with orders or activity logs cannot be deleted.',
+                'user' => 'This user has order or activity history and cannot be deleted. Deactivate the account instead.',
             ]);
         }
 
         if ($user->isAdmin() && $user->isActive()
             && User::query()->where('role', User::ROLE_ADMIN)->where('status', User::STATUS_ACTIVE)->count() <= 1) {
             throw ValidationException::withMessages([
-                'user' => 'At least one active administrator is required.',
+                'user' => 'You cannot delete the last active administrator.',
             ]);
         }
 

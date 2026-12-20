@@ -69,7 +69,7 @@ class ManagedProductController extends Controller
     {
         if ($product->orderItems()->exists()) {
             throw ValidationException::withMessages([
-                'product' => 'Products with order history cannot be deleted.',
+                'product' => 'This product has order history and cannot be deleted. Archive it instead.',
             ]);
         }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -115,10 +116,28 @@ class PhaseTwoTest extends TestCase
         Order::factory()->create(['user_id' => $customer->user_id]);
 
         $this->actingAs($admin)
+            ->from(route('admin.users.index'))
+            ->followingRedirects()
             ->delete(route('admin.users.destroy', $customer))
-            ->assertSessionHasErrors('user');
+            ->assertInertia(fn ($page) => $page->where(
+                'errors.user',
+                'This user has order or activity history and cannot be deleted. Deactivate the account instead.',
+            ));
 
         $this->assertDatabaseHas('users', ['user_id' => $customer->user_id]);
+    }
+
+    public function test_admin_cannot_delete_user_with_activity_history(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+        ActivityLog::record($user, 'Signed in');
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $user))
+            ->assertSessionHasErrors('user');
+
+        $this->assertDatabaseHas('users', ['user_id' => $user->user_id]);
     }
 
     public function test_admin_cannot_remove_the_last_active_admin(): void
@@ -147,6 +166,17 @@ class PhaseTwoTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('users', ['user_id' => $unused->user_id]);
+    }
+
+    public function test_admin_cannot_delete_the_account_they_are_using(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertSessionHasErrors('user');
+
+        $this->assertDatabaseHas('users', ['user_id' => $admin->user_id]);
     }
 
     public function test_admin_can_edit_all_supported_user_fields(): void

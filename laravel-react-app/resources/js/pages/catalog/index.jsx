@@ -4,7 +4,7 @@ import StorefrontLayout from '../../layouts/StorefrontLayout';
 import { routes } from '../../lib/routes';
 
 export default function CatalogIndex({ products, categories, filters }) {
-    const { flash } = usePage().props;
+    const { errors, flash } = usePage().props;
     const [editing, setEditing] = useState(null);
     const [editingCategory, setEditingCategory] = useState(null);
     const inputClass = 'min-h-11 w-full rounded-xl bg-surface px-3';
@@ -54,6 +54,8 @@ export default function CatalogIndex({ products, categories, filters }) {
             <Head title="Catalog Management" />
             <div className="space-y-6">
                 {flash?.status && <p className="rounded-xl bg-card p-3 font-semibold">{flash.status}</p>}
+                {errors?.product && <p role="alert" className="rounded-xl bg-card p-3 font-semibold text-danger">{errors.product}</p>}
+                {errors?.category && <p role="alert" className="rounded-xl bg-card p-3 font-semibold text-danger">{errors.category}</p>}
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
                     <form

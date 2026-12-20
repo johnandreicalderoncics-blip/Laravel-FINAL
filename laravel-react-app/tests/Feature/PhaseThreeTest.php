@@ -153,8 +153,13 @@ class PhaseThreeTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->from(route('catalog.index'))
+            ->followingRedirects()
             ->delete(route('catalog.products.destroy', $product))
-            ->assertSessionHasErrors('product');
+            ->assertInertia(fn ($page) => $page->where(
+                'errors.product',
+                'This product has order history and cannot be deleted. Archive it instead.',
+            ));
 
         $this->assertDatabaseHas('products', ['product_id' => $product->product_id]);
     }

@@ -4,7 +4,7 @@ import StorefrontLayout from '../../../layouts/StorefrontLayout';
 import { routes } from '../../../lib/routes';
 
 export default function AdminUsers({ users, filters }) {
-    const { flash } = usePage().props;
+    const { errors, flash } = usePage().props;
     const [editingUser, setEditingUser] = useState(null);
     const createForm = useForm({
         name: '',
@@ -48,6 +48,7 @@ export default function AdminUsers({ users, filters }) {
             <Head title="User Management" />
             <div className="space-y-6">
                 {flash?.status && <p className="rounded-xl bg-card p-3 font-semibold">{flash.status}</p>}
+                {errors?.user && <p role="alert" className="rounded-xl bg-card p-3 font-semibold text-danger">{errors.user}</p>}
 
                 <form
                     onSubmit={(event) => {
