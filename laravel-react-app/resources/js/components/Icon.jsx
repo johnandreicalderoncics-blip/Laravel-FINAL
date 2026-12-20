@@ -16,6 +16,7 @@ const shapes = {
             <path d="m6 6 12 12" />
         </>
     ),
+    menu: <path d="M4 6h16M4 12h16M4 18h16" />,
     plus: (
         <>
             <path d="M5 12h14" />
