@@ -74,7 +74,7 @@ export default function CatalogIndex({ products, categories, filters }) {
                         ].map(([field, label, type]) => (
                             <label key={field} className="flex flex-col gap-1">
                                 <span className="font-medium">{label}</span>
-                                <input type={type} value={productForm.data[field]} onChange={(event) => productForm.setData(field, event.target.value)} className={inputClass} />
+                                <input type={type} step={field === 'price' ? '0.01' : undefined} value={productForm.data[field]} onChange={(event) => productForm.setData(field, event.target.value)} className={inputClass} />
                                 {productForm.errors[field] && <span className="text-sm text-danger">{productForm.errors[field]}</span>}
                             </label>
                         ))}
@@ -213,6 +213,7 @@ export default function CatalogIndex({ products, categories, filters }) {
                                             editForm
                                                 .transform((data) => ({ ...data, _method: 'PATCH' }))
                                                 .post(`/catalog/products/${editing.product_id}`, {
+                                                    forceFormData: true,
                                                     onSuccess: () => setEditing(null),
                                                 });
                                         }}
@@ -230,16 +231,18 @@ export default function CatalogIndex({ products, categories, filters }) {
                                             </label>
                                             <label className="flex flex-col gap-1">
                                                 <span className="font-medium">Price</span>
-                                                <input type="number" value={editForm.data.price} onChange={(event) => editForm.setData('price', event.target.value)} className={inputClass} />
+                                                <input type="number" min="0" step="0.01" value={editForm.data.price} onChange={(event) => editForm.setData('price', event.target.value)} className={inputClass} />
                                                 {editForm.errors.price && <span className="text-sm text-danger">{editForm.errors.price}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1">
                                                 <span className="font-medium">Available Quantity</span>
                                                 <input type="number" value={editForm.data.available_quantity} onChange={(event) => editForm.setData('available_quantity', event.target.value)} className={inputClass} />
+                                                {editForm.errors.available_quantity && <span className="text-sm text-danger">{editForm.errors.available_quantity}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1">
                                                 <span className="font-medium">Reorder Level</span>
                                                 <input type="number" value={editForm.data.reorder_level} onChange={(event) => editForm.setData('reorder_level', event.target.value)} className={inputClass} />
+                                                {editForm.errors.reorder_level && <span className="text-sm text-danger">{editForm.errors.reorder_level}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1">
                                                 <span className="font-medium">Category</span>
@@ -247,6 +250,7 @@ export default function CatalogIndex({ products, categories, filters }) {
                                                     <option value="">Uncategorized</option>
                                                     {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
                                                 </select>
+                                                {editForm.errors.category_id && <span className="text-sm text-danger">{editForm.errors.category_id}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1">
                                                 <span className="font-medium">Status</span>
@@ -254,14 +258,17 @@ export default function CatalogIndex({ products, categories, filters }) {
                                                     <option value="active">Active</option>
                                                     <option value="inactive">Inactive</option>
                                                 </select>
+                                                {editForm.errors.status && <span className="text-sm text-danger">{editForm.errors.status}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1 md:col-span-2">
                                                 <span className="font-medium">Description</span>
                                                 <textarea value={editForm.data.description} onChange={(event) => editForm.setData('description', event.target.value)} className="min-h-24 rounded-xl bg-surface px-3 py-2" />
+                                                {editForm.errors.description && <span className="text-sm text-danger">{editForm.errors.description}</span>}
                                             </label>
                                             <label className="flex flex-col gap-1 md:col-span-2">
                                                 <span className="font-medium">Replace Image</span>
                                                 <input type="file" accept="image/*" onChange={(event) => editForm.setData('image', event.target.files[0] || null)} />
+                                                {editForm.errors.image && <span className="text-sm text-danger">{editForm.errors.image}</span>}
                                             </label>
                                             <button type="submit" disabled={editForm.processing} className="min-h-12 rounded-full bg-accent px-5 font-bold text-on-accent md:col-span-2">Save Changes</button>
                                         </div>

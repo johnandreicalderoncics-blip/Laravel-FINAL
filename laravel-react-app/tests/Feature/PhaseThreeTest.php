@@ -52,11 +52,12 @@ class PhaseThreeTest extends TestCase
         $product = Product::where('product_name', 'New Product')->firstOrFail();
 
         $this->actingAs($employee)
-            ->patch(route('catalog.products.update', $product), [
+            ->post(route('catalog.products.update', $product), [
+                '_method' => 'PATCH',
                 'category_id' => $category->category_id,
                 'product_name' => 'Updated Product',
                 'description' => 'Updated description',
-                'price' => 275,
+                'price' => 275.5,
                 'available_quantity' => 9,
                 'reorder_level' => 4,
                 'status' => Product::STATUS_ACTIVE,
@@ -66,7 +67,7 @@ class PhaseThreeTest extends TestCase
         $this->assertDatabaseHas('products', [
             'product_id' => $product->product_id,
             'product_name' => 'Updated Product',
-            'price' => 275,
+            'price' => '275.50',
             'available_quantity' => 9,
         ]);
 
