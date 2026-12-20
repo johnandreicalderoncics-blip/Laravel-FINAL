@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,9 +114,9 @@ class UserController extends Controller
             ]);
         }
 
-        if ($user->orders()->exists() || $user->activityLogs()->exists()) {
+        if ($user->orders()->whereIn('order_status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])->exists()) {
             throw ValidationException::withMessages([
-                'user' => 'This user has order or activity history and cannot be deleted. Deactivate the account instead.',
+                'user' => 'This user has unfinished orders and cannot be deleted. Resolve or cancel their orders first.',
             ]);
         }
 
